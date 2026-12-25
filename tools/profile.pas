@@ -21,11 +21,11 @@ type
 
 const
   Commands = 'ls -l /bin'#10 +
-    'i=0; while [ $i -lt 300 ]; do i=$((i+1)); done'#10 +
-    'cat /bin/busybox | md5sum'#10 +
-    'cat /bin/busybox | gzip | wc'#10 +
-    'grep -c a /proc/kallsyms /etc/passwd'#10 +
-    'sort /etc/services /etc/passwd | tail'#10;
+      'i=0; while [ $i -lt 300 ]; do i=$((i+1)); done'#10 +
+      'cat /bin/busybox | md5sum'#10 +
+      'cat /bin/busybox | gzip | wc'#10 +
+      'grep -c a /proc/kallsyms /etc/passwd'#10 +
+      'sort /etc/services /etc/passwd | tail'#10;
 
 procedure Show(const Title: string; List: TList<TEntry>; Limit: Integer);
 begin
@@ -47,7 +47,9 @@ begin
   WriteLn(Title);
   for var I := 0 to List.Count - 1 do
     if (I < Limit) and (List[I].Count > 0) then
-      WriteLn(Format('  %-18s %12d %6.2f %%', [List[I].Name, List[I].Count, List[I].Count * 100 / Total]));
+      WriteLn(
+        Format('  %-18s %12d %6.2f %%', [List[I].Name, List[I].Count, List[I].Count * 100 / Total])
+      );
 end;
 
 begin

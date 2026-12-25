@@ -3,17 +3,28 @@
 # body of each (DECISIONS.md D-03).
 #
 #   @op NAME           the body follows; Loop.weights says how often each runs
-#   {RD} {RS1N} {RS2N} the register numbers of the instruction word W
+#   {RD} {RS2N}        the register numbers of the instruction word W
 #   {RS1} {RS2}        the values of these registers
 #   {IMM}              the signed 16-bit immediate the decoder put in bits 40 to 55
+#   {NEXT}             goes on with the next instruction; it also ends each body that does not
+#                      end with a statement of its own to leave
+#   {CHAIN NAME}       goes on in the same body if the next instruction is NAME too; the body is
+#                      a loop of its own then, whose Break leaves only that loop
 #   {LIMIT}            ends the slice when its instructions are used up (each loop of the guest
 #                      goes through one of these)
 #
 # In the bodies W is the word of the instruction with what the decoder added, PC the index of the
-# next instruction and K + PC the number of instructions retired so far, so a jump changes K too.
+# next instruction (and in {NEXT} W its word) and K + PC the number of instructions retired so far, so a jump changes K too.
 
 @op ADDI
 X[{RD}] := {RS1} + {IMM};
+@op ADDIS
+# rd = rs1
+var R := {RD};
+X[R] := X[R] + {IMM};
+@op ADDS
+var R := {RD};
+X[R] := X[R] + {RS2};
 @op LI
 X[{RD}] := {IMM};
 @op MV
@@ -60,20 +71,39 @@ X[{RD}] := Integer(W and -4096);
 X[{RD}] := Integer((W and -4096) + (Int64(PC) shl 2) + AuipcBias);
 
 @op LW
-var A := {RS1} + {IMM};
-if A and MaskW = RamBase then
+while True do
 begin
+  var A := {RS1} + {IMM};
+  if A and MaskW <> RamBase then
+  begin
+    Slow := A;
+    Break;
+  end;
   X[{RD}] := Integer(M[(A and OffMask) shr 2]);
-  Continue;
+  {CHAIN LW}
 end;
-Slow := A;
-Break;
+if Slow <> NoAccess then
+  Break;
+@op LWSP
+while True do
+begin
+  var A := X[2] + {IMM};
+  if A and MaskW <> RamBase then
+  begin
+    Slow := A;
+    Break;
+  end;
+  X[{RD}] := Integer(M[(A and OffMask) shr 2]);
+  {CHAIN LWSP}
+end;
+if Slow <> NoAccess then
+  Break;
 @op LBU
 var A := {RS1} + {IMM};
 if A and MaskB = RamBase then
 begin
   X[{RD}] := (M[(A and OffMask) shr 2] shr ((A and 3) shl 3)) and 255;
-  Continue;
+  {NEXT}
 end;
 Slow := A;
 Break;
@@ -82,7 +112,7 @@ var A := {RS1} + {IMM};
 if A and MaskH = RamBase then
 begin
   X[{RD}] := (M[(A and OffMask) shr 2] shr ((A and 3) shl 3)) and 65535;
-  Continue;
+  {NEXT}
 end;
 Slow := A;
 Break;
@@ -91,7 +121,7 @@ var A := {RS1} + {IMM};
 if A and MaskB = RamBase then
 begin
   X[{RD}] := ShortInt(M[(A and OffMask) shr 2] shr ((A and 3) shl 3));
-  Continue;
+  {NEXT}
 end;
 Slow := A;
 Break;
@@ -100,7 +130,7 @@ var A := {RS1} + {IMM};
 if A and MaskH = RamBase then
 begin
   X[{RD}] := SmallInt(M[(A and OffMask) shr 2] shr ((A and 3) shl 3));
-  Continue;
+  {NEXT}
 end;
 Slow := A;
 Break;
@@ -109,14 +139,33 @@ Break;
 Slow := {RS1} + {IMM};
 Break;
 @op SW
-var A := {RS1} + {IMM};
-if A and MaskW = RamBase then
+while True do
 begin
+  var A := {RS1} + {IMM};
+  if A and MaskW <> RamBase then
+  begin
+    Slow := A;
+    Break;
+  end;
   M[(A and OffMask) shr 2] := {RS2};
-  Continue;
+  {CHAIN SW}
 end;
-Slow := A;
-Break;
+if Slow <> NoAccess then
+  Break;
+@op SWSP
+while True do
+begin
+  var A := X[2] + {IMM};
+  if A and MaskW <> RamBase then
+  begin
+    Slow := A;
+    Break;
+  end;
+  M[(A and OffMask) shr 2] := {RS2};
+  {CHAIN SWSP}
+end;
+if Slow <> NoAccess then
+  Break;
 @op SB
 var A := {RS1} + {IMM};
 if A and MaskB = RamBase then
@@ -124,7 +173,7 @@ begin
   var I := (A and OffMask) shr 2;
   var S := (A and 3) shl 3;
   M[I] := (Integer(M[I]) and not (255 shl S)) or (({RS2} and 255) shl S);
-  Continue;
+  {NEXT}
 end;
 Slow := A;
 Break;
@@ -135,7 +184,7 @@ begin
   var I := (A and OffMask) shr 2;
   var S := (A and 3) shl 3;
   M[I] := (Integer(M[I]) and not (65535 shl S)) or (({RS2} and 65535) shl S);
-  Continue;
+  {NEXT}
 end;
 Slow := A;
 Break;
@@ -223,7 +272,7 @@ begin
   K := K + PC - N;
   PC := N;
   {LIMIT}
-  Continue;
+  {NEXT}
 end;
 Slow := A;
 Break;
@@ -236,7 +285,7 @@ begin
   K := K + PC - N;
   PC := N;
   {LIMIT}
-  Continue;
+  {NEXT}
 end;
 Slow := A;
 Break;
@@ -271,7 +320,7 @@ begin
   FReservation := A;
   X[{RD}] := Integer(M[(A and OffMask) shr 2]);
   X[0] := 0;
-  Continue;
+  {NEXT}
 end;
 Slow := A;
 Break;
@@ -289,7 +338,7 @@ begin
   X[0] := 0;
   # No aligned address is 1
   FReservation := 1;
-  Continue;
+  {NEXT}
 end;
 Slow := A;
 Break;
@@ -329,7 +378,7 @@ begin
   end;
   X[{RD}] := Old;
   X[0] := 0;
-  Continue;
+  {NEXT}
 end;
 Slow := A;
 Break;
