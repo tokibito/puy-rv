@@ -1,0 +1,2 @@
+name: PUYRV
+desc: Linux image of puy-rv (RV32IMA without an MMU)
