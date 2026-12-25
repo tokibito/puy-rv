@@ -70,6 +70,29 @@ try {
   await expect("# ");
   console.log(`busy guest: the page was late by ${lag.toFixed(0)} ms at most`);
 
+  // Ctrl+C, completion with Tab, and vi
+  await type("while true; do :; done\n");
+  await expect("done\r\n");
+  await page.keyboard.press("Control+c");
+  await expect("^C");
+  await expect("# ");
+  await type("echo /etc/initt");
+  await page.keyboard.press("Tab");
+  await expect("/etc/inittab");
+  await page.keyboard.press("Enter");
+  await expect("/etc/inittab\r\n");
+  await expect("# ");
+  await type("vi /tmp/note\n");
+  await expect("/tmp/note 1/1");
+  await type("iwritten in vi");
+  await page.keyboard.press("Escape");
+  await expect("- /tmp/note [Modified]");
+  if (process.env.SCREENSHOT) await page.screenshot({ path: process.env.SCREENSHOT.replace(".png", "-vi.png") });
+  await type(":wq\n");
+  await expect("# ");
+  check((await command("cat /tmp/note")).includes("written in vi"), "vi did not write the file");
+  console.log("Ctrl+C, Tab and vi work");
+
   // From the start
   seen = 0;
   const pressed = Date.now();

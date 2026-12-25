@@ -15,12 +15,14 @@ export PATH="$HOME/.puy/bin:$PATH"
 puy build
 ```
 
-カーネルのイメージはリポジトリに入れていない。Releases の `linux.Image` を使うか、開発用のビルド済みイメージを取得する。
+カーネルのイメージはリポジトリに入れていない。Releases の `linux.Image` を `images/` に置く。
 
 ```
-scripts/fetch-dev-image.sh                   # images/dev.Image
-dist/linux-x64/puyrv images/dev.Image
+dist/linux-x64/puyrv images/linux.Image
 ```
+
+`scripts/fetch-dev-image.sh` で、開発に使ったビルド済みイメージ(`images/dev.Image`)も取得できる。vi はなく、Ctrl+C で
+コマンドを止められない。
 
 端末では Ctrl+A x で終わる。`poweroff` でも終わる。必要なのは実行ファイル 1 つとイメージだけ
 (端末を raw モードにするために `stty` を使う。なければ行単位の入力になる)。
@@ -63,7 +65,7 @@ scripts/build-site.sh            # site/ に静的ファイル一式を作る
 node tests/web/shell.mjs         # Playwright が要る。site/ を /puy-rv/ に置いて、ブラウザーで操作する
 ```
 
-`PUYRV_IMAGE`(テスト)と `IMAGE`(サイト)で、使うイメージを選べる。既定は `images/dev.Image`。
+`PUYRV_IMAGE`(テスト)と `IMAGE`(サイト)で、使うイメージを選べる。既定は `images/linux.Image`。
 
 ## イメージを作る
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Puts the static files of the web version in site/. IMAGE names the kernel (images/dev.Image by
+# Puts the static files of the web version in site/. IMAGE names the kernel (images/linux.Image by
 # default); its versions are in the file next to it with .json, and the license texts of what it
 # contains in the one with .licenses.txt. SOURCES is the URL where the source code of the image is.
 #
@@ -7,7 +7,7 @@
 # the page says so then, and the release workflow stops.
 set -eu
 cd "$(dirname "$0")/.."
-IMAGE=${IMAGE:-images/dev.Image}
+IMAGE=${IMAGE:-images/linux.Image}
 SOURCES=${SOURCES:-}
 XTERM=6.0.0
 XTERM_SHA=$(cat scripts/xterm.sha256)
