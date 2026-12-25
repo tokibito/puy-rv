@@ -77,7 +77,9 @@ image/build.sh
 
 - `linux.Image`: BusyBox を initramfs に入れたカーネル
 - `linux.Image.json`: ページに表示するバージョンとライセンス
-- `linux-sources.tar`: `make legal-info` が集めたソースコードとライセンス一式。GPL のソースコードの提供に使う
+- `linux.Image.licenses.txt`: イメージに入っているもののライセンス文
+- `linux-sources.tar`: 対応するソースコード一式。`make legal-info` が集めたもの(パッケージとツールチェーンのソース、
+  パッチ、ライセンス)、legal-info が含まない Buildroot 本体、`image/` の設定
 - `SHA256SUMS`
 
 設定は `image/configs/puyrv_defconfig`(全体)、`image/board/linux.config`(カーネル)、
@@ -104,7 +106,19 @@ image/build.sh
 
 ## ライセンス
 
-puy-rv は MIT(`LICENSE`)。Linux と BusyBox は GPL-2.0-only、uClibc-ng は LGPL-2.1-or-later、xterm.js は MIT。
+puy-rv は MIT(`LICENSE`)。リポジトリに、ほかのソフトウェアは入れていない。配布物には次のものが入る。
+
+| 配布物 | 入っているもの | 表示とソースコード |
+| --- | --- | --- |
+| 実行ファイルの zip | Puy の実行環境(MIT と、NOTICE、THIRD-PARTY-NOTICES にあるもの) | zip の `puy/` |
+| サイト | 上と同じ実行環境(Web 用)、xterm.js(MIT)、下のイメージとそのスナップショット | `licenses/`。ページからもリンクする |
+| `linux.Image` | Linux(GPL-2.0-only)、BusyBox(GPL-2.0-only、一部 bzip2-1.0.6)、uClibc-ng(LGPL-2.1-or-later) | `linux.Image.licenses.txt` と、同じリリースの `linux-sources.tar` |
+
+- イメージを配るリリースには、必ず同じビルドの `linux-sources.tar` を添付し、イメージがある間は消さない。ワークフローは、
+  これがないか `SHA256SUMS` と合わなければ止まる。
+- 開発用のイメージ(`images/dev.Image`)とそれで作ったサイトは公開しない。対応するソースコードを用意していないため。
+  ページにもその旨が出る。
+- riscv-tests と開発用のイメージは、スクリプトが取得するだけで、再配布しない。
 
 | 文書 | 内容 |
 | --- | --- |

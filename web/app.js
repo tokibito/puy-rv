@@ -6,13 +6,28 @@ const { Terminal } = window;
 const { FitAddon } = window.FitAddon;
 
 const site = await (await fetch("site.json")).json();
-for (const { name, version, license, url } of site.versions) {
+for (const { name, version, license, url, text } of site.versions) {
   const item = document.createElement("li");
   const link = document.createElement("a");
   link.href = url;
-  link.textContent = `${name} ${version}`;
-  item.append(link, ` (${license})`);
+  link.textContent = `${name} ${version}`.trim();
+  item.append(link, " (");
+  if (text) {
+    const terms = document.createElement("a");
+    terms.href = text;
+    terms.textContent = license;
+    item.append(terms, ")");
+  } else {
+    item.append(`${license})`);
+  }
   $("versions").append(item);
+}
+
+if (site.sources) {
+  $("source").href = site.sources;
+} else {
+  $("sources").textContent =
+    "開発用のイメージで作ったサイトです。対応するソースコードを用意していないので、公開しないでください。";
 }
 
 const terminal = new Terminal({ cursorBlink: true, fontSize: 14, scrollback: 5000 });

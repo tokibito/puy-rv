@@ -1,4 +1,4 @@
 [
  {"name": "Linux", "version": "6.8-rc1", "license": "GPL-2.0-only", "url": "https://www.kernel.org/"},
- {"name": "BusyBox", "version": "1.36.1", "license": "GPL-2.0-only", "url": "https://busybox.net/"}
+ {"name": "BusyBox", "version": "1.36.1", "license": "GPL-2.0-only AND bzip2-1.0.6", "url": "https://busybox.net/"}
 ]
