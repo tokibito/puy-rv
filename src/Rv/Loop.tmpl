@@ -1,0 +1,354 @@
+# The instruction loop, one section per operation. tools/genloop.pas turns this file into
+# src/Rv/Machine.pas: it numbers the operations and writes the tree of comparisons that finds the
+# body of each (DECISIONS.md D-03).
+#
+#   @op NAME           the body follows; Loop.weights says how often each runs
+#   {RD} {RS1N} {RS2N} the register numbers of the instruction word W
+#   {RS1} {RS2}        the values of these registers
+#   {IMM}              the signed 16-bit immediate the decoder put in bits 40 to 55
+#   {LIMIT}            ends the slice when its instructions are used up (each loop of the guest
+#                      goes through one of these)
+#
+# In the bodies W is the word of the instruction with what the decoder added, PC the index of the
+# next instruction and K + PC the number of instructions retired so far, so a jump changes K too.
+
+@op ADDI
+X[{RD}] := {RS1} + {IMM};
+@op LI
+X[{RD}] := {IMM};
+@op MV
+X[{RD}] := {RS1};
+@op ADD
+X[{RD}] := {RS1} + {RS2};
+@op SUB
+X[{RD}] := {RS1} - {RS2};
+@op ANDI
+X[{RD}] := {RS1} and {IMM};
+@op ORI
+X[{RD}] := {RS1} or {IMM};
+@op XORI
+X[{RD}] := {RS1} xor {IMM};
+@op AND
+X[{RD}] := {RS1} and {RS2};
+@op OR
+X[{RD}] := {RS1} or {RS2};
+@op XOR
+X[{RD}] := {RS1} xor {RS2};
+@op SLLI
+X[{RD}] := {RS1} shl {RS2N};
+@op SRLI
+X[{RD}] := {RS1} shr {RS2N};
+@op SRAI
+X[{RD}] := Integer(Int64({RS1}) shr {RS2N});
+@op SLL
+X[{RD}] := {RS1} shl ({RS2} and 31);
+@op SRL
+X[{RD}] := {RS1} shr ({RS2} and 31);
+@op SRA
+X[{RD}] := Integer(Int64({RS1}) shr ({RS2} and 31));
+@op SLTI
+if {RS1} < {IMM} then X[{RD}] := 1 else X[{RD}] := 0;
+@op SLTIU
+if UInt64({RS1}) < UInt64({IMM}) then X[{RD}] := 1 else X[{RD}] := 0;
+@op SLT
+if {RS1} < {RS2} then X[{RD}] := 1 else X[{RD}] := 0;
+@op SLTU
+if UInt64({RS1}) < UInt64({RS2}) then X[{RD}] := 1 else X[{RD}] := 0;
+@op LUI
+X[{RD}] := Integer(W and -4096);
+@op AUIPC
+X[{RD}] := Integer((W and -4096) + (Int64(PC) shl 2) + AuipcBias);
+
+@op LW
+var A := {RS1} + {IMM};
+if A and MaskW = RamBase then
+begin
+  X[{RD}] := Integer(M[(A and OffMask) shr 2]);
+  Continue;
+end;
+Slow := A;
+Break;
+@op LBU
+var A := {RS1} + {IMM};
+if A and MaskB = RamBase then
+begin
+  X[{RD}] := (M[(A and OffMask) shr 2] shr ((A and 3) shl 3)) and 255;
+  Continue;
+end;
+Slow := A;
+Break;
+@op LHU
+var A := {RS1} + {IMM};
+if A and MaskH = RamBase then
+begin
+  X[{RD}] := (M[(A and OffMask) shr 2] shr ((A and 3) shl 3)) and 65535;
+  Continue;
+end;
+Slow := A;
+Break;
+@op LB
+var A := {RS1} + {IMM};
+if A and MaskB = RamBase then
+begin
+  X[{RD}] := ShortInt(M[(A and OffMask) shr 2] shr ((A and 3) shl 3));
+  Continue;
+end;
+Slow := A;
+Break;
+@op LH
+var A := {RS1} + {IMM};
+if A and MaskH = RamBase then
+begin
+  X[{RD}] := SmallInt(M[(A and OffMask) shr 2] shr ((A and 3) shl 3));
+  Continue;
+end;
+Slow := A;
+Break;
+@op LX0
+# A load to x0: only its access matters
+Slow := {RS1} + {IMM};
+Break;
+@op SW
+var A := {RS1} + {IMM};
+if A and MaskW = RamBase then
+begin
+  M[(A and OffMask) shr 2] := {RS2};
+  Continue;
+end;
+Slow := A;
+Break;
+@op SB
+var A := {RS1} + {IMM};
+if A and MaskB = RamBase then
+begin
+  var I := (A and OffMask) shr 2;
+  var S := (A and 3) shl 3;
+  M[I] := (Integer(M[I]) and not (255 shl S)) or (({RS2} and 255) shl S);
+  Continue;
+end;
+Slow := A;
+Break;
+@op SH
+var A := {RS1} + {IMM};
+if A and MaskH = RamBase then
+begin
+  var I := (A and OffMask) shr 2;
+  var S := (A and 3) shl 3;
+  M[I] := (Integer(M[I]) and not (65535 shl S)) or (({RS2} and 65535) shl S);
+  Continue;
+end;
+Slow := A;
+Break;
+
+@op BEQ
+if {RS1} = {RS2} then
+begin
+  var O := {IMM};
+  PC := PC + O;
+  K := K - O;
+  {LIMIT}
+end;
+@op BNE
+if {RS1} <> {RS2} then
+begin
+  var O := {IMM};
+  PC := PC + O;
+  K := K - O;
+  {LIMIT}
+end;
+@op BEQZ
+if {RS1} = 0 then
+begin
+  var O := {IMM};
+  PC := PC + O;
+  K := K - O;
+  {LIMIT}
+end;
+@op BNEZ
+if {RS1} <> 0 then
+begin
+  var O := {IMM};
+  PC := PC + O;
+  K := K - O;
+  {LIMIT}
+end;
+@op BLT
+if {RS1} < {RS2} then
+begin
+  var O := {IMM};
+  PC := PC + O;
+  K := K - O;
+  {LIMIT}
+end;
+@op BGE
+if {RS1} >= {RS2} then
+begin
+  var O := {IMM};
+  PC := PC + O;
+  K := K - O;
+  {LIMIT}
+end;
+@op BLTU
+if UInt64({RS1}) < UInt64({RS2}) then
+begin
+  var O := {IMM};
+  PC := PC + O;
+  K := K - O;
+  {LIMIT}
+end;
+@op BGEU
+if UInt64({RS1}) >= UInt64({RS2}) then
+begin
+  var O := {IMM};
+  PC := PC + O;
+  K := K - O;
+  {LIMIT}
+end;
+@op J
+var O := {IMM};
+PC := PC + O;
+K := K - O;
+{LIMIT}
+@op JAL
+X[{RD}] := Integer((Int64(PC) shl 2) + RamBase);
+var O := {IMM};
+PC := PC + O;
+K := K - O;
+{LIMIT}
+@op JR
+var A := {RS1} + {IMM};
+if A and MaskJ = RamBase then
+begin
+  var N := (A and OffMask) shr 2;
+  K := K + PC - N;
+  PC := N;
+  {LIMIT}
+  Continue;
+end;
+Slow := A;
+Break;
+@op JALR
+var A := {RS1} + {IMM};
+if A and MaskJ = RamBase then
+begin
+  X[{RD}] := Integer((Int64(PC) shl 2) + RamBase);
+  var N := (A and OffMask) shr 2;
+  K := K + PC - N;
+  PC := N;
+  {LIMIT}
+  Continue;
+end;
+Slow := A;
+Break;
+
+@op MUL
+X[{RD}] := {RS1} * {RS2};
+@op MULH
+X[{RD}] := Integer((Int64({RS1}) * Int64({RS2})) shr 32);
+@op MULHSU
+X[{RD}] := Integer((Int64({RS1}) * (Int64({RS2}) and $FFFFFFFF)) shr 32);
+@op MULHU
+X[{RD}] := Integer(((Int64({RS1}) and $FFFFFFFF) * (Int64({RS2}) and $FFFFFFFF)) shr 32);
+@op DIV
+var D := {RS2};
+if D <> 0 then X[{RD}] := Integer(Int64({RS1}) div D) else X[{RD}] := -1;
+@op DIVU
+var D := Int64({RS2}) and $FFFFFFFF;
+if D <> 0 then X[{RD}] := Integer((Int64({RS1}) and $FFFFFFFF) div D) else X[{RD}] := -1;
+@op REM
+var D := {RS2};
+var N := {RS1};
+if D <> 0 then X[{RD}] := Integer(Int64(N) mod D) else X[{RD}] := N;
+@op REMU
+var D := Int64({RS2}) and $FFFFFFFF;
+var N := {RS1};
+if D <> 0 then X[{RD}] := Integer((Int64(N) and $FFFFFFFF) mod D) else X[{RD}] := N;
+
+@op LR
+var A := {RS1};
+if A and MaskW = RamBase then
+begin
+  FReservation := A;
+  X[{RD}] := Integer(M[(A and OffMask) shr 2]);
+  X[0] := 0;
+  Continue;
+end;
+Slow := A;
+Break;
+@op SC
+var A := {RS1};
+if A and MaskW = RamBase then
+begin
+  if FReservation = A then
+  begin
+    M[(A and OffMask) shr 2] := {RS2};
+    X[{RD}] := 0;
+  end
+  else
+    X[{RD}] := 1;
+  X[0] := 0;
+  # No aligned address is 1
+  FReservation := 1;
+  Continue;
+end;
+Slow := A;
+Break;
+@op AMO
+var A := {RS1};
+if A and MaskW = RamBase then
+begin
+  var I := (A and OffMask) shr 2;
+  var Old := Integer(M[I]);
+  var V := {RS2};
+  var F := {IMM};
+  if F = 0 then
+    M[I] := Old + V
+  else if F = 1 then
+    M[I] := V
+  else if F = 8 then
+    M[I] := Old or V
+  else if F = 12 then
+    M[I] := Old and V
+  else if F = 4 then
+    M[I] := Old xor V
+  else if F = 16 then
+  begin
+    if V < Old then M[I] := V else M[I] := Old;
+  end
+  else if F = 20 then
+  begin
+    if V > Old then M[I] := V else M[I] := Old;
+  end
+  else if F = 24 then
+  begin
+    if UInt64(V) < UInt64(Old) then M[I] := V else M[I] := Old;
+  end
+  else
+  begin
+    if UInt64(V) > UInt64(Old) then M[I] := V else M[I] := Old;
+  end;
+  X[{RD}] := Old;
+  X[0] := 0;
+  Continue;
+end;
+Slow := A;
+Break;
+
+@op NOP
+# fence and fence.i too: a store always clears what the decoder added to a word
+@op SYSTEM
+# CSR instructions, ecall, ebreak, mret, wfi and everything illegal or rare, by the method Rare
+FInstRet := K + PC;
+var N := Rare(W, PC - 1);
+if N < 0 then
+begin
+  PC := -1 - N;
+  K := FInstRet - PC;
+  Break;
+end;
+K := K + PC - N;
+PC := N;
+{LIMIT}
+@op UNDECODED
+PC := PC - 1;
+M[PC] := Decode(Integer(W), PC);
