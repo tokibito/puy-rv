@@ -1,1 +1,115 @@
 # puy-rv
+
+Object Pascal([Puy](https://github.com/puy-lang/puy))だけで書いた RISC-V(RV32IMA)エミュレーター。
+MMU のない Linux を起動し、BusyBox のシェルを使える。端末でも、ブラウザーでも動く。
+
+目的は Puy の実用性と実行速度の検証。結果は [REPORT.md](REPORT.md) にまとめた。
+
+## 使い方
+
+Puy 0.3.0 が要る。
+
+```
+curl -fsSL https://github.com/puy-lang/puy/releases/download/v0.3.0/install.sh | PUY_VERSION=0.3.0 sh
+export PATH="$HOME/.puy/bin:$PATH"
+puy build
+```
+
+カーネルのイメージはリポジトリに入れていない。Releases の `linux.Image` を使うか、開発用のビルド済みイメージを取得する。
+
+```
+scripts/fetch-dev-image.sh                   # images/dev.Image
+dist/linux-x64/puyrv images/dev.Image
+```
+
+端末では Ctrl+A x で終わる。`poweroff` でも終わる。必要なのは実行ファイル 1 つとイメージだけ
+(端末を raw モードにするために `stty` を使う。なければ行単位の入力になる)。
+
+```
+puyrv linux.Image --until '# ' --save booted.zst    # プロンプトが出たところでスナップショットを保存
+puyrv --resume booted.zst                           # そこから続ける
+puyrv linux.Image --stats                           # 終わりに命令数と速度を表示
+puyrv --help
+```
+
+## 仕組み
+
+| 対象 | 内容 |
+| --- | --- |
+| CPU | RV32IMA、Zicsr、Zifencei。マシンモードとユーザーモード。MMU と PMP はない |
+| RAM | 0x80000000 から(既定は 64 MiB。`--memory` で変更) |
+| UART | 16550、0x10000000 |
+| CLINT | 0x11000000(mtime は 1 MHz) |
+| PLIC | 0x0C000000(UART の割り込みだけ) |
+| 電源 | 0x11100000 へ 0x5555 で電源断、0x7777 で再起動 |
+
+| 場所 | 内容 |
+| --- | --- |
+| `src/Rv/Machine.pas` | CPU とデバイス。命令ループは生成したもの |
+| `src/Rv/Loop.tmpl`、`Loop.weights` | 命令ループの元(操作の本体と、実行の頻度) |
+| `tools/genloop.pas` | 命令ループの生成。`scripts/profile-loop.sh --weights` で頻度を測り直す |
+| `src/Rv/DeviceTree.pas`、`Boot.pas` | DTB の生成とカーネルの起動 |
+| `src/Rv/Snapshot.pas` | スナップショット(Zstandard で圧縮) |
+| `src/Rv/Session.pas`、`Terminal.pas` | 標準入出力と UART の接続 |
+| `web/` | ページ。エミュレーターは Worker で動く |
+| `image/` | Buildroot の設定 |
+
+## テスト
+
+```
+scripts/build-riscv-tests.sh     # clang と lld が要る
+puy build && puy test            # riscv-tests、デバイス、起動から電源断まで、スナップショット
+scripts/build-site.sh            # site/ に静的ファイル一式を作る
+node tests/web/shell.mjs         # Playwright が要る。site/ を /puy-rv/ に置いて、ブラウザーで操作する
+```
+
+`PUYRV_IMAGE`(テスト)と `IMAGE`(サイト)で、使うイメージを選べる。既定は `images/dev.Image`。
+
+## イメージを作る
+
+公開版で使うイメージは Buildroot で作る。
+
+```
+image/build.sh
+```
+
+`build/release/` に次のものができ、`images/linux.Image` にも写される。
+
+- `linux.Image`: BusyBox を initramfs に入れたカーネル
+- `linux.Image.json`: ページに表示するバージョンとライセンス
+- `linux-sources.tar`: `make legal-info` が集めたソースコードとライセンス一式。GPL のソースコードの提供に使う
+- `SHA256SUMS`
+
+設定は `image/configs/puyrv_defconfig`(全体)、`image/board/linux.config`(カーネル)、
+`image/board/busybox.fragment`(BusyBox)にある。
+
+## 公開する
+
+1. GitHub の Settings → Pages で、Source を「GitHub Actions」にする。Settings → Environments の `github-pages` で、
+   リリースのタグ(`v*`)からのデプロイを許す。
+2. `image/build.sh` でイメージを作り、`IMAGE=images/linux.Image scripts/build-site.sh` とテストで確かめる。
+3. 下書きのリリースを作り、イメージ一式を添付する。
+
+   ```
+   gh release create v0.1.0 --draft --title v0.1.0 build/release/*
+   ```
+
+4. リリースを公開する。`.github/workflows/release.yml` が動き、そのリリースのイメージでテストし、実行ファイルと
+   サイトの zip を同じリリースに添付してから、Pages にデプロイする。
+
+大きいファイルは Releases だけに置く。Actions の artifact は、Pages が必要とするサイト一式(約 5 MB)だけで、
+保持期間は 1 日、デプロイの後にすぐ消す。
+
+`site/` は相対パスだけの静的ファイルなので、ほかの静的サーバーに置いても動く。特別な HTTP ヘッダーは要らない。
+
+## ライセンス
+
+puy-rv は MIT(`LICENSE`)。Linux と BusyBox は GPL-2.0-only、uClibc-ng は LGPL-2.1-or-later、xterm.js は MIT。
+
+| 文書 | 内容 |
+| --- | --- |
+| [REPORT.md](REPORT.md) | 到達点、性能、Puy の評価、残る作業 |
+| [BENCH.md](BENCH.md) | 測定の結果と方法 |
+| [FRICTION.md](FRICTION.md) | Puy の不具合、不足、遅い箇所(再現コード付き) |
+| [DECISIONS.md](DECISIONS.md) | 実装の判断 |
+| [PROGRESS.md](PROGRESS.md) | 各段階の時刻 |
