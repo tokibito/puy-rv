@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>puy-rv: ブラウザーで動く RISC-V Linux</title>
 <link rel="stylesheet" href="xterm/xterm.css">
 <link rel="stylesheet" href="style.css">
@@ -11,22 +11,30 @@
 <script src="app.js" type="module"></script>
 </head>
 <body>
-<header>
-  <h1>puy-rv</h1>
-  <p>Object Pascal(<a href="https://github.com/puy-lang/puy">Puy</a>)で書いた RISC-V(RV32IMA)エミュレーターの上で動く Linux です。すべてブラウザーの中で動き、変更は保存されません。</p>
-</header>
 <main>
+  <h1>puy-rv</h1>
+  <p class="about">Object Pascal(<a href="https://github.com/puy-lang/puy">Puy</a>)で書いた RISC-V(RV32IMA)エミュレーターの上で動く Linux です。すべてブラウザーの中で動き、変更は保存されません。</p>
   <div id="bar">
     <span id="status" role="status">読み込んでいます…</span>
-    <button id="boot" type="button">最初から起動する</button>
-    <button id="resume" type="button">起動済みの状態に戻す</button>
+    <button id="boot" type="button">最初から起動<span class="wide">する</span></button>
+    <button id="resume" type="button"><span class="wide">起動済みの状態に</span>戻す</button>
   </div>
   <div id="terminal"></div>
+  <div id="keys" role="toolbar" aria-label="キー">
+    <button type="button" data-key="esc">Esc</button>
+    <button type="button" data-key="tab">Tab</button>
+    <button type="button" data-key="ctrl" aria-pressed="false">Ctrl</button>
+    <button type="button" data-key="left" aria-label="左">←</button>
+    <button type="button" data-key="down" aria-label="下">↓</button>
+    <button type="button" data-key="up" aria-label="上">↑</button>
+    <button type="button" data-key="right" aria-label="右">→</button>
+  </div>
 </main>
 <footer>
+  <p class="about-small">Object Pascal(<a href="https://github.com/puy-lang/puy">Puy</a>)で書いた RISC-V(RV32IMA)エミュレーターの上で動く Linux です。すべてブラウザーの中で動き、変更は保存されません。</p>
   <h2>バージョンとライセンス</h2>
   <ul id="versions"></ul>
-  <p id="sources">イメージ(Linux、BusyBox、uClibc-ng)に対応するソースコード一式とビルドの設定は、<a id="source" href="https://github.com/tokibito/puy-rv/releases">同じリリースの linux-sources.tar</a> にあります。</p>
+  <p id="sources">イメージ(Linux、BusyBox、uClibc-ng)に対応するソースコード一式とビルドの設定は、<a id="source" href="https://github.com/tokibito/puy-rv/releases">リリースの linux-sources.tar</a> にあります。</p>
 </footer>
 </body>
 </html>

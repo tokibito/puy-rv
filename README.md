@@ -63,6 +63,7 @@ scripts/build-riscv-tests.sh     # clang と lld が要る
 puy build && puy test            # riscv-tests、デバイス、起動から電源断まで、スナップショット
 scripts/build-site.sh            # site/ に静的ファイル一式を作る
 node tests/web/shell.mjs         # Playwright が要る。site/ を /puy-rv/ に置いて、ブラウザーで操作する
+node tests/web/mobile.mjs        # スマートフォンの画面で操作する
 ```
 
 `PUYRV_IMAGE`(テスト)と `IMAGE`(サイト)で、使うイメージを選べる。既定は `images/linux.Image`。
@@ -87,19 +88,23 @@ image/build.sh
 設定は `image/configs/puyrv_defconfig`(全体)、`image/board/linux.config`(カーネル)、
 `image/board/busybox.fragment`(BusyBox)にある。
 
+公開しているページ: https://tokibito.github.io/puy-rv/
+
 ## 公開する
 
-1. GitHub の Settings → Pages で、Source を「GitHub Actions」にする。Settings → Environments の `github-pages` で、
-   リリースのタグ(`v*`)からのデプロイを許す。
-2. `image/build.sh` でイメージを作り、`IMAGE=images/linux.Image scripts/build-site.sh` とテストで確かめる。
-3. 下書きのリリースを作り、イメージ一式を添付する。
+最初の 1 回だけ、GitHub の Settings → Pages で Source を「GitHub Actions」にし、Settings → Environments の
+`github-pages` で、リリースのタグ(`v*`)からのデプロイを許す。
 
-   ```
-   gh release create v0.1.0 --draft --title v0.1.0 build/release/*
-   ```
+**イメージを変えないとき:** `puy.toml` と `bin/puyrv.pas` のバージョンを上げ、新しいタグのリリースを公開する。ファイルの
+添付は要らない。`.github/workflows/release.yml` が、`image/RELEASE` に書いたリリースからイメージを取得してテストし、
+実行ファイルとサイトの zip を新しいリリースに添付して、Pages にデプロイする。
 
-4. リリースを公開する。`.github/workflows/release.yml` が動き、そのリリースのイメージでテストし、実行ファイルと
-   サイトの zip を同じリリースに添付してから、Pages にデプロイする。
+**イメージを変えるとき:** `image/build.sh` で作り、`scripts/build-site.sh` とテストで確かめる。`image/RELEASE` を新しい
+タグに変えてから、下書きのリリースを作って `build/release/` のファイルを**すべて**添付し、公開する。
+
+```
+gh release create v0.2.0 --draft --title v0.2.0 build/release/*
+```
 
 大きいファイルは Releases だけに置く。Actions の artifact は、Pages が必要とするサイト一式(約 5 MB)だけで、
 保持期間は 1 日、デプロイの後にすぐ消す。
@@ -114,9 +119,10 @@ puy-rv は MIT(`LICENSE`)。リポジトリに、ほかのソフトウェアは�
 | --- | --- | --- |
 | 実行ファイルの zip | Puy の実行環境(MIT と、NOTICE、THIRD-PARTY-NOTICES にあるもの) | zip の `puy/` |
 | サイト | 上と同じ実行環境(Web 用)、xterm.js(MIT)、下のイメージとそのスナップショット | `licenses/`。ページからもリンクする |
-| `linux.Image` | Linux(GPL-2.0-only)、BusyBox(GPL-2.0-only、一部 bzip2-1.0.6)、uClibc-ng(LGPL-2.1-or-later) | `linux.Image.licenses.txt` と、同じリリースの `linux-sources.tar` |
+| `linux.Image` | Linux(GPL-2.0-only)、BusyBox(GPL-2.0-only、一部 bzip2-1.0.6)、uClibc-ng(LGPL-2.1-or-later) | `linux.Image.licenses.txt` と、`image/RELEASE` のリリースの `linux-sources.tar` |
 
-- イメージを配るリリースには、必ず同じビルドの `linux-sources.tar` を添付し、イメージがある間は消さない。ワークフローは、
+- イメージを配るリリースには、必ず同じビルドの `linux-sources.tar` を添付する。そのイメージを使うサイトやリリースが
+  ある間は消さない。ワークフローは、
   これがないか `SHA256SUMS` と合わなければ止まる。
 - 開発用のイメージ(`images/dev.Image`)とそれで作ったサイトは公開しない。対応するソースコードを用意していないため。
   ページにもその旨が出る。
