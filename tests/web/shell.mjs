@@ -1,49 +1,7 @@
 // Opens the page (site/, from scripts/build-site.sh) in a headless Chromium, served as plain files
 // under /puy-rv/, and uses the shell: node tests/web/shell.mjs
-//
-// Needs Playwright (`npm install playwright`, or a global one with NODE_PATH).
 
-import { createRequire } from "node:module";
-import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
-import { extname, join, normalize } from "node:path";
-import { fileURLToPath } from "node:url";
-import { execSync } from "node:child_process";
-
-const require = createRequire(import.meta.url);
-let playwright;
-try {
-  playwright = require("playwright");
-} catch {
-  playwright = require(join(execSync("npm root -g").toString().trim(), "playwright"));
-}
-
-const site = fileURLToPath(new URL("../../site/", import.meta.url));
-const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm" };
-let transferred = 0;
-// No headers but the type, as any static server sends
-const server = createServer(async (request, response) => {
-  const path = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
-  try {
-    if (!path.startsWith("/puy-rv/")) throw new Error("outside");
-    const name = normalize(path.slice("/puy-rv/".length) || "index.html");
-    const bytes = await readFile(join(site, name));
-    transferred += bytes.length;
-    response.writeHead(200, { "Content-Type": types[extname(name)] ?? "application/octet-stream" });
-    response.end(bytes);
-  } catch {
-    response.writeHead(404).end();
-  }
-});
-await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const url = `http://127.0.0.1:${server.address().port}/puy-rv/`;
-
-const browser = await playwright.chromium.launch();
-const page = await browser.newPage();
-const problems = [];
-page.on("pageerror", (e) => problems.push(String(e)));
-page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
-page.on("response", (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
+import { close, page, problems, traffic, url } from "./browser.mjs";
 
 let seen = 0;
 const expect = async (text, timeout = 60000) => {
@@ -83,7 +41,7 @@ try {
   await expect("# ");
   const prompt = Date.now() - opened;
   await useShell();
-  console.log(`snapshot: prompt after ${prompt} ms, ${transferred} bytes transferred`);
+  console.log(`snapshot: prompt after ${prompt} ms, ${traffic.bytes} bytes transferred`);
 
   // The time goes on: 2 seconds of the guest are 2 seconds of the page
   const before = Date.now();
@@ -135,6 +93,5 @@ try {
   console.error(e.message);
   process.exitCode = 1;
 } finally {
-  await browser.close();
-  server.close();
+  await close();
 }
