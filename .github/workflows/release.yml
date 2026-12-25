@@ -1,7 +1,7 @@
 name: Release
 
-# Runs when a release is published. The release must already hold linux.Image and
-# linux.Image.json (image/build.sh makes them; README.md). It tests, attaches the executables and
+# Runs when a release is published. The release must already hold everything image/build.sh makes:
+# the image, its license texts and its source code (README.md). It tests, attaches the executables and
 # the site to the same release, and deploys the site to GitHub Pages.
 #
 # Big files go to the release, not to artifacts. Pages takes its files as an artifact, though: it
@@ -28,6 +28,7 @@ jobs:
       TAG: ${{ github.event.release.tag_name }}
       PUYRV_IMAGE: images/linux.Image
       IMAGE: images/linux.Image
+      SOURCES: ${{ github.server_url }}/${{ github.repository }}/releases/download/${{ github.event.release.tag_name }}/linux-sources.tar
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -39,8 +40,17 @@ jobs:
         run: |
           curl -fsSL "https://github.com/puy-lang/puy/releases/download/v${PUY_VERSION}/install.sh" | sh
           echo "$HOME/.puy/bin" >> "$GITHUB_PATH"
-      - name: Fetch the kernel from the release
-        run: gh release download "$TAG" --dir images --pattern 'linux.Image*'
+      - name: Fetch the image from the release
+        # The image is under the GPL: nothing is published unless its source code, the one listed
+        # with it in SHA256SUMS, is in the same release
+        run: |
+          gh release download "$TAG" --dir images --pattern 'linux*' --pattern SHA256SUMS
+          cd images
+          for file in linux.Image linux.Image.json linux.Image.licenses.txt linux-sources.tar; do
+            grep -q " $file\$" SHA256SUMS
+          done
+          sha256sum -c SHA256SUMS
+          rm linux-sources.tar
       - name: Build the site and the executable
         run: scripts/build-site.sh
       - name: Test natively
@@ -59,7 +69,13 @@ jobs:
           mkdir -p dist/zip
           for target in linux-x64 linux-arm64; do
             puy build --target "$target"
-            zip -j "dist/zip/puy-rv-$TAG-$target.zip" "dist/$target/puyrv" README.md LICENSE
+            scripts/fetch-notices.sh "$target"
+            folder="dist/zip/puy-rv-$TAG-$target"
+            mkdir -p "$folder/puy"
+            cp "dist/$target/puyrv" README.md LICENSE "$folder/"
+            # The executable contains the runtime of Puy
+            cp build/notices/"$target"/* "$folder/puy/"
+            (cd dist/zip && zip -qr "puy-rv-$TAG-$target.zip" "puy-rv-$TAG-$target")
           done
           (cd site && zip -qr "../dist/zip/puy-rv-$TAG-site.zip" .)
           gh release upload "$TAG" dist/zip/*.zip --clobber

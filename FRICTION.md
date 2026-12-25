@@ -175,6 +175,18 @@ begin
 end.
 ```
 
+## R-11 不足・中: `puy build` の成果物に要る第三者のライセンス表示が分からない
+
+成果物には Puy の実行環境と、その依存クレートが入る。`puy licenses` は自分のパッケージだけを表示し、実行環境の
+表示が必要なことには触れない。表示の文書は、公式の配布アーカイブの中にだけある(`install.sh` は写さない)。
+
+```
+puy build && puy licenses --with-text    # 実行環境の NOTICE と THIRD-PARTY-NOTICES が出ない
+ls ~/.puy/bin                            # puy puy-runtime puy-stub だけ
+```
+
+迂回: `scripts/fetch-notices.sh` が配布アーカイブから取り出す。
+
 ## 既知の不具合
 
 配列の `Delete` / `Insert` に変数を渡すと結果が壊れる不具合は、指示のとおり使わないことで避けた。
