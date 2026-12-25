@@ -30,8 +30,11 @@ type
 
 const
   Dir = 'src/Rv/';
-  // What the words a store wrote have in the upper 8 bits: 0, or 255 for a negative word
+  NextLines = 'W := M[PC];'#10'Continue;';
+  // It is number 0, which a word a store wrote has too, unless it is negative
   UndecodedOp = 'UNDECODED';
+  // It has the highest number, so one comparison finds it
+  LastOp = 'LW';
 
 var
   Counting: Boolean;
@@ -40,13 +43,27 @@ var
 
 function Expand(const Body: string): string;
 begin
-  Result := Body.Replace('{RS1N}', '(W shr 15) and 31').Replace(
-    '{RS2N}',
-    '((W shr 20) and 31)'
-  ).Replace('{RD}', '(W shr 7) and 31').Replace('{RS1}', 'X[(W shr 15) and 31]').Replace(
-    '{RS2}',
-    'X[(W shr 20) and 31]'
-  ).Replace('{IMM}', 'SmallInt(W shr 40)').Replace('{LIMIT}', 'if K + PC > Limit then Break;');
+  Result := Body.Replace('{RS2N}', '((W shr 20) and 31)').Replace(
+    '{RD}',
+    '(W shr 7) and 31'
+  ).Replace('{RS1}', 'X[(W shr 15) and 31]').Replace('{RS2}', 'X[(W shr 20) and 31]').Replace(
+    '{IMM}',
+    'SmallInt(W shr 40)'
+  ).Replace('{LIMIT}', 'if K + PC > Limit then Break;').Replace('{NEXT}', NextLines);
+  var At := Result.IndexOf('{CHAIN ');
+  if At < 0 then
+    Exit;
+  var Finish := Result.IndexOf('}', At);
+  var Name := Result.Substring(At + 7, Finish - At - 7);
+  var Lines := 'Break;'; // each instruction has to be counted
+  if not Counting then
+  begin
+    Lines := 'W := M[PC];'#10'if W < at' + Name + ' then Break;'#10;
+    if Name <> LastOp then
+      Lines := Lines + 'if W >= at' + Name + ' + OneOp then Break;'#10;
+    Lines := Lines + 'PC := PC + 1;';
+  end;
+  Result := Result.Substring(0, At) + Lines + Result.Substring(Finish + 1);
 end;
 
 procedure Emit(const Indent, Line: string);
@@ -66,8 +83,10 @@ begin
         Emit(Indent, Line.Replace('# ', '// '))
       else
         Emit(Indent, Line);
-    if not Node.Body.TrimRight.EndsWith(#10'Break;') then
-      Emit(Indent, 'Continue;');
+    if not (Node.Body.EndsWith(#10'Break;') or Node.Body.EndsWith('Continue;')) or
+        Node.Body.Contains('while True do') then
+      for var Line in NextLines.Split([#10]) do
+        Emit(Indent, Line);
     Exit;
   end;
   // The branch reaches only 127 instructions; the side it skips to takes one more jump beyond
@@ -86,7 +105,7 @@ begin
     Far := Node.Left;
     Compare := '>=';
   end;
-  Emit(Indent, Format('if Op %s %d then', [Compare, Node.Right.First]));
+  Emit(Indent, Format('if W %s at%s then', [Compare, Names[Node.Right.First]]));
   Emit(Indent, 'begin');
   EmitNode(Near, Indent + '  ');
   Emit(Indent, 'end;');
@@ -201,11 +220,12 @@ begin
     if not Weights.TryGetValue(Name, Weight) then
       Weight := 0;
     var Leaf := MakeLeaf(Name, Section.Substring(Eol + 1).TrimRight, Weight * 1000 + 1);
+    Leaf.HasLast := Name = LastOp;
     if Name = UndecodedOp then
-      Undecoded := Leaf;
-    Nodes.Add(Leaf);
+      Undecoded := Leaf
+    else
+      Nodes.Add(Leaf);
   end;
-  Undecoded.HasLast := True;
   while Nodes.Count > 1 do
   begin
     var A := TakeLightest(Nodes);
@@ -213,19 +233,20 @@ begin
   end;
   var Root := Nodes[0];
   MoveLastRight(Root);
-  AddFirst(Root, MakeLeaf('STORED', Undecoded.Body, 1));
+  AddFirst(Root, Undecoded);
   Number(Root);
 
   Output_ := TStringBuilder.Create;
-  for var I := 1 to High(Names) do
+  for var I := 0 to High(Names) do
     Emit('  ', Format('op%s = %d;', [Names[I], I]));
+  for var I := 0 to High(Names) do
+    Emit('  ', Format('at%s = Int64(%d) shl 56;', [Names[I], I]));
   var Numbers := Output_.ToString;
   Output_.Clear;
-  Emit('    ', 'W := M[PC];');
   Emit('    ', 'PC := PC + 1;');
-  Emit('    ', 'var Op := W shr 56;');
   if Counting then
   begin
+    Emit('    ', 'var Op := W shr 56;');
     Emit('    ', 'if Op > ' + IntToStr(High(Names)) + ' then Op := 0;');
     Emit('    ', 'CountPairs[LastOp * 128 + Op] := CountPairs[LastOp * 128 + Op] + 1;');
     Emit('    ', 'LastOp := Op;');
