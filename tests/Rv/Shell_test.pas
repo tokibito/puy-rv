@@ -30,4 +30,18 @@ begin
   Assert(Guest.Finish = 0);
 end;
 
+[Test]
+procedure RebootsFromTheKernel;
+begin
+  var Guest := TGuest.Create([ImagePath]);
+  Guest.Expect(Prompt);
+  Guest.Send('reboot'#10);
+  Guest.Expect('Linux version ');
+  Guest.Expect(Prompt);
+  Assert(Guest.Command('uname').Contains('Linux'));
+  Guest.Send('poweroff'#10);
+  Guest.Expect('Power down');
+  Assert(Guest.Finish = 0);
+end;
+
 end.
