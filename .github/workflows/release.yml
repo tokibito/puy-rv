@@ -1,0 +1,96 @@
+name: Release
+
+# Runs when a release is published. The release must already hold linux.Image and
+# linux.Image.json (image/build.sh makes them; README.md). It tests, attaches the executables and
+# the site to the same release, and deploys the site to GitHub Pages.
+#
+# Big files go to the release, not to artifacts. Pages takes its files as an artifact, though: it
+# holds the site alone (about 5 MB) and is deleted as soon as the site is deployed.
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+concurrency:
+  group: pages
+
+jobs:
+  release:
+    name: Test, attach and prepare the site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name }}
+      PUYRV_IMAGE: images/linux.Image
+      IMAGE: images/linux.Image
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Install Puy
+        shell: bash
+        env:
+          # Keep in step with `toolchain` in puy.toml
+          PUY_VERSION: 0.3.0
+        run: |
+          curl -fsSL "https://github.com/puy-lang/puy/releases/download/v${PUY_VERSION}/install.sh" | sh
+          echo "$HOME/.puy/bin" >> "$GITHUB_PATH"
+      - name: Fetch the kernel from the release
+        run: gh release download "$TAG" --dir images --pattern 'linux.Image*'
+      - name: Build the site and the executable
+        run: scripts/build-site.sh
+      - name: Test natively
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+          scripts/build-riscv-tests.sh
+          puy test
+      - name: Test in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/web" playwright
+          "$RUNNER_TEMP/web/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+          NODE_PATH="$RUNNER_TEMP/web/node_modules" node tests/web/shell.mjs
+      - name: Attach to the release
+        run: |
+          mkdir -p dist/zip
+          for target in linux-x64 linux-arm64; do
+            puy build --target "$target"
+            zip -j "dist/zip/puy-rv-$TAG-$target.zip" "dist/$target/puyrv" README.md LICENSE
+          done
+          (cd site && zip -qr "../dist/zip/puy-rv-$TAG-site.zip" .)
+          gh release upload "$TAG" dist/zip/*.zip --clobber
+      - name: Hand the site to Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+          retention-days: 1
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+      actions: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
+      - name: Delete the artifact
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].id' |
+            while read -r id; do
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+            done

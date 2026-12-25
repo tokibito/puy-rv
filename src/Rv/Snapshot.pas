@@ -11,6 +11,9 @@ unit Rv.Snapshot;
 //
 // The numbers are little-endian.
 
+// Words are cut to 32 bits
+{$R-}
+
 interface
 
 uses
