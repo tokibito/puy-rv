@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>puy-rv: ブラウザーで動く RISC-V Linux</title>
+<link rel="stylesheet" href="xterm/xterm.css">
+<link rel="stylesheet" href="style.css">
+<script src="xterm/xterm.js" defer></script>
+<script src="xterm/addon-fit.js" defer></script>
+<script src="app.js" type="module"></script>
+</head>
+<body>
+<header>
+  <h1>puy-rv</h1>
+  <p>Object Pascal(<a href="https://github.com/puy-lang/puy">Puy</a>)で書いた RISC-V(RV32IMA)エミュレーターの上で動く Linux です。すべてブラウザーの中で動き、変更は保存されません。</p>
+</header>
+<main>
+  <div id="bar">
+    <span id="status" role="status">読み込んでいます…</span>
+    <button id="boot" type="button">最初から起動する</button>
+    <button id="resume" type="button">起動済みの状態に戻す</button>
+  </div>
+  <div id="terminal"></div>
+</main>
+<footer>
+  <h2>バージョンとライセンス</h2>
+  <ul id="versions"></ul>
+  <p>カーネルと BusyBox のソースコード一式と、イメージの作り方は<a id="source" href="https://github.com/tokibito/puy-rv">リポジトリ</a>にあります。</p>
+</footer>
+</body>
+</html>
