@@ -1,8 +1,9 @@
 name: Release
 
-# Runs when a release is published. The release must already hold everything image/build.sh makes:
-# the image, its license texts and its source code (README.md). It tests, attaches the executables and
-# the site to the same release, and deploys the site to GitHub Pages.
+# Runs when a release is published. The image comes from the release that image/RELEASE names, which
+# holds everything image/build.sh makes: the image, its license texts and its source code
+# (README.md). It tests, attaches the executables and the site to the published release, and
+# deploys the site to GitHub Pages.
 #
 # Big files go to the release, not to artifacts. Pages takes its files as an artifact, though: it
 # holds the site alone (about 5 MB) and is deleted as soon as the site is deployed.
@@ -28,7 +29,6 @@ jobs:
       TAG: ${{ github.event.release.tag_name }}
       PUYRV_IMAGE: images/linux.Image
       IMAGE: images/linux.Image
-      SOURCES: ${{ github.server_url }}/${{ github.repository }}/releases/download/${{ github.event.release.tag_name }}/linux-sources.tar
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -40,17 +40,19 @@ jobs:
         run: |
           curl -fsSL "https://github.com/puy-lang/puy/releases/download/v${PUY_VERSION}/install.sh" | sh
           echo "$HOME/.puy/bin" >> "$GITHUB_PATH"
-      - name: Fetch the image from the release
+      - name: Fetch the image from its release
         # The image is under the GPL: nothing is published unless its source code, the one listed
-        # with it in SHA256SUMS, is in the same release
+        # with it in SHA256SUMS, is in that release
         run: |
-          gh release download "$TAG" --dir images --pattern 'linux*' --pattern SHA256SUMS
+          from="$(cat image/RELEASE)"
+          gh release download "$from" --dir images --pattern 'linux*' --pattern SHA256SUMS
           cd images
           for file in linux.Image linux.Image.json linux.Image.licenses.txt linux-sources.tar; do
             grep -q " $file\$" SHA256SUMS
           done
           sha256sum -c SHA256SUMS
           rm linux-sources.tar
+          echo "SOURCES=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$from/linux-sources.tar" >> "$GITHUB_ENV"
       - name: Build the site and the executable
         run: scripts/build-site.sh
       - name: Test natively
@@ -64,6 +66,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/web" playwright
           "$RUNNER_TEMP/web/node_modules/.bin/playwright" install --with-deps --only-shell chromium
           NODE_PATH="$RUNNER_TEMP/web/node_modules" node tests/web/shell.mjs
+          NODE_PATH="$RUNNER_TEMP/web/node_modules" node tests/web/mobile.mjs
       - name: Attach to the release
         run: |
           mkdir -p dist/zip

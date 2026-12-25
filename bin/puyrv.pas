@@ -17,7 +17,7 @@ uses
 
 type
   [Help('An RV32IMA computer that runs Linux without an MMU. In a terminal, Ctrl+A x quits.')]
-  [Version('0.1.0')]
+  [Version('0.1.1')]
   TOptions = record
     [Positional, Help('The kernel: a flat image, as it is or compressed with Zstandard.')]
     Kernel: string;

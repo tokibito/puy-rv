@@ -38,6 +38,7 @@ await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 export const url = `http://127.0.0.1:${server.address().port}/puy-rv/`;
 
 export const browser = await playwright.chromium.launch();
+export { playwright };
 export const page = await browser.newPage();
 export const problems = [];
 page.on("pageerror", (e) => problems.push(String(e)));

@@ -3,13 +3,39 @@
 body { margin: 0 auto; max-width: 64rem; padding: 1rem; background: #14161a; color: #d7dae0; font: 1rem/1.6 system-ui, sans-serif; }
 h1 { margin: 0; font-size: 1.5rem; }
 h2 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
-header p { margin: .25rem 0 1rem; }
+.about { margin: .25rem 0 1rem; }
+.about-small { display: none; }
 a { color: #8ab8ff; }
 #bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .5rem; }
 #status { flex: 1; min-width: 12rem; }
-button { padding: .3rem .8rem; border: 1px solid #4a5060; border-radius: .4rem; background: #242832; color: inherit; font: inherit; cursor: pointer; }
+button { padding: .3rem .8rem; border: 1px solid #4a5060; border-radius: .4rem; background: #242832; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
 button:hover { background: #303644; }
 button:focus-visible { outline: 2px solid #8ab8ff; }
+button[aria-pressed="true"] { background: #8ab8ff; color: #14161a; }
 #terminal { height: min(34rem, 65vh); padding: .5rem; background: #000; border: 1px solid #333945; border-radius: .4rem; overflow: hidden; }
-footer { font-size: .875rem; color: #a5abb8; }
+#keys { display: none; }
+footer { font-size: .875rem; color: #a5abb8; overflow-wrap: anywhere; }
 footer ul { margin: 0; padding-left: 1.25rem; }
+
+/* Touch screens have no Esc, Tab, Ctrl or arrows on their keyboards */
+@media (pointer: coarse) {
+  #keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: .25rem; margin-top: .35rem; }
+  #keys button { min-height: 2.75rem; padding: 0; user-select: none; }
+}
+
+/* Small screens (also phones on their side): the terminal takes what the bars leave of the screen,
+   which gets smaller when the keyboard comes up; the rest of the page is below */
+@media (max-width: 40rem), (pointer: coarse) and (max-height: 32rem) {
+  body { padding: 0; }
+  main { display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding: .35rem; }
+  h1, .about, .wide { display: none; }
+  .about-small { display: block; margin-top: 0; }
+  #bar { flex-wrap: nowrap; gap: .35rem; margin-bottom: .35rem; font-size: .875rem; }
+  #status { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #bar button { flex: none; min-height: 2.25rem; padding: 0 .75rem; }
+  #terminal { flex: 1; height: auto; min-height: 0; padding: .25rem; }
+  footer { padding: 1rem; }
+}
+@media (pointer: coarse) and (max-height: 26rem) {
+  #keys button { min-height: 2.25rem; }
+}
