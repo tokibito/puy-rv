@@ -1,0 +1,18 @@
+riscv32: do not build the fenv functions, which need an FPU
+
+The functions of <fenv.h> for riscv32 read and write the CSRs of the FPU (frm, fflags), and do not
+assemble for a CPU without the F extension. Buildroot always turns UCLIBC_HAS_FENV on for RISC-V, so
+the configuration cannot leave them out.
+
+Upstream: N/A, only right for CPUs without an FPU
+--- a/libm/riscv32/Makefile.arch
++++ b/libm/riscv32/Makefile.arch
+@@ -1,7 +1,7 @@
+ # Makefile for uClibc-ng
+ # Licensed under the LGPL v2.1 or later, see the file COPYING.LIB in this tarball.
+ 
+-ifeq ($(UCLIBC_HAS_FENV),y)
++ifeq ($(UCLIBC_HAS_FENV)-no-fpu,y)
+ libm_ARCH_SRC:=$(wildcard $(libm_ARCH_DIR)/*.c)
+ libm_ARCH_OBJ:=$(patsubst $(libm_ARCH_DIR)/%.c,$(libm_ARCH_OUT)/%.o,$(libm_ARCH_SRC))
+ endif

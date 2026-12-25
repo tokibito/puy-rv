@@ -61,3 +61,9 @@ PR を作った。リリースの作成と Pages の公開はしていない。
 `puy build` の成果物には Puy の実行環境と、それが使うクレートが入る。Puy はその表示を成果物に付けないので、
 同じ版の `puy-runtime` のアーカイブから `LICENSE`、`NOTICE`、`THIRD-PARTY-NOTICES` を取って同梱する。
 `make legal-info` は Buildroot 本体を含まない(実行時の警告にもある)ので、ソース一式に自分で加える。
+
+## D-13 uClibc-ng の fenv を外すパッチを当てる
+
+uClibc-ng 1.0.59 の riscv32 用の `<fenv.h>` の関数は FPU の CSR を使い、F 拡張のない CPU 向けにはアセンブルできない。
+Buildroot は RISC-V で `UCLIBC_HAS_FENV` を必ず有効にするので、設定では外せない。対象から除くパッチを
+`image/board/patches/uclibc/` に置いた。パッチは legal-info にも入る。
