@@ -74,12 +74,13 @@ X[{RD}] := Integer((W and -4096) + (Int64(PC) shl 2) + AuipcBias);
 while True do
 begin
   var A := {RS1} + {IMM};
-  if A and MaskW <> RamBase then
+  if A and MaskW = RamBase then
+    X[{RD}] := Integer(M[(A and OffMask) shr 2])
+  else if not Misaligned(W, A) then
   begin
     Slow := A;
     Break;
   end;
-  X[{RD}] := Integer(M[(A and OffMask) shr 2]);
   {CHAIN LW}
 end;
 if Slow <> NoAccess then
@@ -88,12 +89,13 @@ if Slow <> NoAccess then
 while True do
 begin
   var A := X[2] + {IMM};
-  if A and MaskW <> RamBase then
+  if A and MaskW = RamBase then
+    X[{RD}] := Integer(M[(A and OffMask) shr 2])
+  else if not Misaligned(W, A) then
   begin
     Slow := A;
     Break;
   end;
-  X[{RD}] := Integer(M[(A and OffMask) shr 2]);
   {CHAIN LWSP}
 end;
 if Slow <> NoAccess then
@@ -114,6 +116,10 @@ begin
   X[{RD}] := (M[(A and OffMask) shr 2] shr ((A and 3) shl 3)) and 65535;
   {NEXT}
 end;
+if Misaligned(W, A) then
+begin
+  {NEXT}
+end;
 Slow := A;
 Break;
 @op LB
@@ -132,6 +138,10 @@ begin
   X[{RD}] := SmallInt(M[(A and OffMask) shr 2] shr ((A and 3) shl 3));
   {NEXT}
 end;
+if Misaligned(W, A) then
+begin
+  {NEXT}
+end;
 Slow := A;
 Break;
 @op LX0
@@ -142,12 +152,13 @@ Break;
 while True do
 begin
   var A := {RS1} + {IMM};
-  if A and MaskW <> RamBase then
+  if A and MaskW = RamBase then
+    M[(A and OffMask) shr 2] := {RS2}
+  else if not Misaligned(W, A) then
   begin
     Slow := A;
     Break;
   end;
-  M[(A and OffMask) shr 2] := {RS2};
   {CHAIN SW}
 end;
 if Slow <> NoAccess then
@@ -156,12 +167,13 @@ if Slow <> NoAccess then
 while True do
 begin
   var A := X[2] + {IMM};
-  if A and MaskW <> RamBase then
+  if A and MaskW = RamBase then
+    M[(A and OffMask) shr 2] := {RS2}
+  else if not Misaligned(W, A) then
   begin
     Slow := A;
     Break;
   end;
-  M[(A and OffMask) shr 2] := {RS2};
   {CHAIN SWSP}
 end;
 if Slow <> NoAccess then
@@ -184,6 +196,10 @@ begin
   var I := (A and OffMask) shr 2;
   var S := (A and 3) shl 3;
   M[I] := (Integer(M[I]) and not (65535 shl S)) or (({RS2} and 65535) shl S);
+  {NEXT}
+end;
+if Misaligned(W, A) then
+begin
   {NEXT}
 end;
 Slow := A;
