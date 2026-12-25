@@ -168,128 +168,128 @@ const
   // Written by tools/genloop.pas from Loop.tmpl and Loop.weights: do not edit
   // <generated numbers>
   opUNDECODED = 0;
-  opLBU = 1;
-  opBNE = 2;
-  opBLTU = 3;
-  opXOR = 4;
-  opJ = 5;
-  opBLT = 6;
-  opAMO = 7;
-  opMULHU = 8;
-  opSC = 9;
-  opSRA = 10;
-  opSLTI = 11;
-  opLX0 = 12;
-  opMULHSU = 13;
-  opMULH = 14;
-  opSLT = 15;
-  opREM = 16;
-  opREMU = 17;
-  opDIVU = 18;
-  opMUL = 19;
-  opSB = 20;
-  opSW = 21;
-  opOR = 22;
-  opADD = 23;
-  opJR = 24;
-  opBNEZ = 25;
-  opLUI = 26;
-  opDIV = 27;
-  opSLL = 28;
-  opNOP = 29;
-  opJALR = 30;
-  opORI = 31;
-  opSRAI = 32;
-  opBGE = 33;
-  opBEQZ = 34;
-  opADDIS = 35;
-  opSLLI = 36;
-  opBGEU = 37;
-  opXORI = 38;
-  opSLTIU = 39;
-  opLHU = 40;
-  opLB = 41;
-  opSYSTEM = 42;
-  opADDI = 43;
-  opMV = 44;
-  opADDS = 45;
-  opSWSP = 46;
-  opLWSP = 47;
-  opJAL = 48;
-  opAUIPC = 49;
-  opSRL = 50;
-  opLH = 51;
-  opLR = 52;
+  opADD = 1;
+  opSRAI = 2;
+  opAMO = 3;
+  opNOP = 4;
+  opBLT = 5;
+  opLUI = 6;
+  opSLTIU = 7;
+  opXORI = 8;
+  opBNE = 9;
+  opADDS = 10;
+  opADDI = 11;
+  opSWSP = 12;
+  opBEQZ = 13;
+  opLBU = 14;
+  opLWSP = 15;
+  opLI = 16;
+  opSB = 17;
+  opLHU = 18;
+  opSLTI = 19;
+  opORI = 20;
+  opDIV = 21;
+  opLX0 = 22;
+  opMULHSU = 23;
+  opMULH = 24;
+  opREM = 25;
+  opSRA = 26;
+  opREMU = 27;
+  opSLT = 28;
+  opMULHU = 29;
+  opSRL = 30;
+  opLB = 31;
+  opOR = 32;
+  opANDI = 33;
+  opSUB = 34;
+  opSYSTEM = 35;
+  opMUL = 36;
+  opJALR = 37;
+  opJR = 38;
+  opSLLI = 39;
+  opADDIS = 40;
+  opSW = 41;
+  opAUIPC = 42;
+  opSRLI = 43;
+  opJAL = 44;
+  opBGE = 45;
+  opAND = 46;
+  opMV = 47;
+  opXOR = 48;
+  opBEQ = 49;
+  opSLL = 50;
+  opLR = 51;
+  opSC = 52;
   opSH = 53;
-  opSLTU = 54;
-  opSUB = 55;
-  opLI = 56;
-  opSRLI = 57;
-  opANDI = 58;
-  opBEQ = 59;
-  opAND = 60;
+  opDIVU = 54;
+  opLH = 55;
+  opSLTU = 56;
+  opJ = 57;
+  opBLTU = 58;
+  opBGEU = 59;
+  opBNEZ = 60;
   opLW = 61;
   atUNDECODED = Int64(0) shl 56;
-  atLBU = Int64(1) shl 56;
-  atBNE = Int64(2) shl 56;
-  atBLTU = Int64(3) shl 56;
-  atXOR = Int64(4) shl 56;
-  atJ = Int64(5) shl 56;
-  atBLT = Int64(6) shl 56;
-  atAMO = Int64(7) shl 56;
-  atMULHU = Int64(8) shl 56;
-  atSC = Int64(9) shl 56;
-  atSRA = Int64(10) shl 56;
-  atSLTI = Int64(11) shl 56;
-  atLX0 = Int64(12) shl 56;
-  atMULHSU = Int64(13) shl 56;
-  atMULH = Int64(14) shl 56;
-  atSLT = Int64(15) shl 56;
-  atREM = Int64(16) shl 56;
-  atREMU = Int64(17) shl 56;
-  atDIVU = Int64(18) shl 56;
-  atMUL = Int64(19) shl 56;
-  atSB = Int64(20) shl 56;
-  atSW = Int64(21) shl 56;
-  atOR = Int64(22) shl 56;
-  atADD = Int64(23) shl 56;
-  atJR = Int64(24) shl 56;
-  atBNEZ = Int64(25) shl 56;
-  atLUI = Int64(26) shl 56;
-  atDIV = Int64(27) shl 56;
-  atSLL = Int64(28) shl 56;
-  atNOP = Int64(29) shl 56;
-  atJALR = Int64(30) shl 56;
-  atORI = Int64(31) shl 56;
-  atSRAI = Int64(32) shl 56;
-  atBGE = Int64(33) shl 56;
-  atBEQZ = Int64(34) shl 56;
-  atADDIS = Int64(35) shl 56;
-  atSLLI = Int64(36) shl 56;
-  atBGEU = Int64(37) shl 56;
-  atXORI = Int64(38) shl 56;
-  atSLTIU = Int64(39) shl 56;
-  atLHU = Int64(40) shl 56;
-  atLB = Int64(41) shl 56;
-  atSYSTEM = Int64(42) shl 56;
-  atADDI = Int64(43) shl 56;
-  atMV = Int64(44) shl 56;
-  atADDS = Int64(45) shl 56;
-  atSWSP = Int64(46) shl 56;
-  atLWSP = Int64(47) shl 56;
-  atJAL = Int64(48) shl 56;
-  atAUIPC = Int64(49) shl 56;
-  atSRL = Int64(50) shl 56;
-  atLH = Int64(51) shl 56;
-  atLR = Int64(52) shl 56;
+  atADD = Int64(1) shl 56;
+  atSRAI = Int64(2) shl 56;
+  atAMO = Int64(3) shl 56;
+  atNOP = Int64(4) shl 56;
+  atBLT = Int64(5) shl 56;
+  atLUI = Int64(6) shl 56;
+  atSLTIU = Int64(7) shl 56;
+  atXORI = Int64(8) shl 56;
+  atBNE = Int64(9) shl 56;
+  atADDS = Int64(10) shl 56;
+  atADDI = Int64(11) shl 56;
+  atSWSP = Int64(12) shl 56;
+  atBEQZ = Int64(13) shl 56;
+  atLBU = Int64(14) shl 56;
+  atLWSP = Int64(15) shl 56;
+  atLI = Int64(16) shl 56;
+  atSB = Int64(17) shl 56;
+  atLHU = Int64(18) shl 56;
+  atSLTI = Int64(19) shl 56;
+  atORI = Int64(20) shl 56;
+  atDIV = Int64(21) shl 56;
+  atLX0 = Int64(22) shl 56;
+  atMULHSU = Int64(23) shl 56;
+  atMULH = Int64(24) shl 56;
+  atREM = Int64(25) shl 56;
+  atSRA = Int64(26) shl 56;
+  atREMU = Int64(27) shl 56;
+  atSLT = Int64(28) shl 56;
+  atMULHU = Int64(29) shl 56;
+  atSRL = Int64(30) shl 56;
+  atLB = Int64(31) shl 56;
+  atOR = Int64(32) shl 56;
+  atANDI = Int64(33) shl 56;
+  atSUB = Int64(34) shl 56;
+  atSYSTEM = Int64(35) shl 56;
+  atMUL = Int64(36) shl 56;
+  atJALR = Int64(37) shl 56;
+  atJR = Int64(38) shl 56;
+  atSLLI = Int64(39) shl 56;
+  atADDIS = Int64(40) shl 56;
+  atSW = Int64(41) shl 56;
+  atAUIPC = Int64(42) shl 56;
+  atSRLI = Int64(43) shl 56;
+  atJAL = Int64(44) shl 56;
+  atBGE = Int64(45) shl 56;
+  atAND = Int64(46) shl 56;
+  atMV = Int64(47) shl 56;
+  atXOR = Int64(48) shl 56;
+  atBEQ = Int64(49) shl 56;
+  atSLL = Int64(50) shl 56;
+  atLR = Int64(51) shl 56;
+  atSC = Int64(52) shl 56;
   atSH = Int64(53) shl 56;
-  atSLTU = Int64(54) shl 56;
-  atSUB = Int64(55) shl 56;
-  atLI = Int64(56) shl 56;
-  atSRLI = Int64(57) shl 56;
-  atANDI = Int64(58) shl 56;
-  atBEQ = Int64(59) shl 56;
-  atAND = Int64(60) shl 56;
+  atDIVU = Int64(54) shl 56;
+  atLH = Int64(55) shl 56;
+  atSLTU = Int64(56) shl 56;
+  atJ = Int64(57) shl 56;
+  atBLTU = Int64(58) shl 56;
+  atBGEU = Int64(59) shl 56;
+  atBNEZ = Int64(60) shl 56;
   atLW = Int64(61) shl 56;
   // </generated numbers>
 
@@ -586,13 +586,13 @@ begin
     // Written by tools/genloop.pas from Loop.tmpl and Loop.weights: do not edit
     // <generated loop>
     PC := PC + 1;
-    if W < atMV then
+    if W < atSW then
     begin
-      if W >= atOR then
+      if W >= atLWSP then
       begin
-        if W >= atADDIS then
+        if W >= atANDI then
         begin
-          if W < atSLLI then
+          if W >= atADDIS then
           begin
             // ADDIS
             // rd = rs1
@@ -601,24 +601,57 @@ begin
             W := M[PC];
             Continue;
           end;
-          if W < atBGEU then
+          if W >= atJR then
           begin
-            // SLLI
-            X[(W shr 7) and 31] := X[(W shr 15) and 31] shl ((W shr 20) and 31);
-            W := M[PC];
-            Continue;
+            if W >= atSLLI then
+            begin
+              // SLLI
+              X[(W shr 7) and 31] := X[(W shr 15) and 31] shl ((W shr 20) and 31);
+              W := M[PC];
+              Continue;
+            end;
+            // JR
+            var A := X[(W shr 15) and 31] + SmallInt(W shr 40);
+            if A and MaskJ = RamBase then
+            begin
+              var N := (A and OffMask) shr 2;
+              K := K + PC - N;
+              PC := N;
+              if K + PC > Limit then Break;
+              W := M[PC];
+              Continue;
+            end;
+            Slow := A;
+            Break;
           end;
-          if W >= atADDI then
-          begin
-            // ADDI
-            X[(W shr 7) and 31] := X[(W shr 15) and 31] + SmallInt(W shr 40);
-            W := M[PC];
-            Continue;
-          end;
-          if W >= atLB then
+          if W >= atSUB then
           begin
             if W >= atSYSTEM then
             begin
+              if W >= atMUL then
+              begin
+                if W >= atJALR then
+                begin
+                  // JALR
+                  var A := X[(W shr 15) and 31] + SmallInt(W shr 40);
+                  if A and MaskJ = RamBase then
+                  begin
+                    X[(W shr 7) and 31] := Integer((Int64(PC) shl 2) + RamBase);
+                    var N := (A and OffMask) shr 2;
+                    K := K + PC - N;
+                    PC := N;
+                    if K + PC > Limit then Break;
+                    W := M[PC];
+                    Continue;
+                  end;
+                  Slow := A;
+                  Break;
+                end;
+                // MUL
+                X[(W shr 7) and 31] := X[(W shr 15) and 31] * X[(W shr 20) and 31];
+                W := M[PC];
+                Continue;
+              end;
               // SYSTEM
               // CSR instructions, ecall, ebreak, mret, wfi and everything illegal or rare, by the method Rare
               FInstRet := K + PC;
@@ -635,6 +668,72 @@ begin
               W := M[PC];
               Continue;
             end;
+            // SUB
+            X[(W shr 7) and 31] := X[(W shr 15) and 31] - X[(W shr 20) and 31];
+            W := M[PC];
+            Continue;
+          end;
+          // ANDI
+          X[(W shr 7) and 31] := X[(W shr 15) and 31] and SmallInt(W shr 40);
+          W := M[PC];
+          Continue;
+        end;
+        if W < atLI then
+        begin
+          // LWSP
+          while True do
+          begin
+            var A := X[2] + SmallInt(W shr 40);
+            if A and MaskW = RamBase then
+              X[(W shr 7) and 31] := Integer(M[(A and OffMask) shr 2])
+            else if not Misaligned(W, A) then
+            begin
+              Slow := A;
+              Break;
+            end;
+            W := M[PC];
+            if W < atLWSP then Break;
+            if W >= atLWSP + OneOp then Break;
+            PC := PC + 1;
+          end;
+          if Slow <> NoAccess then
+            Break;
+          W := M[PC];
+          Continue;
+        end;
+        if W < atSB then
+        begin
+          // LI
+          X[(W shr 7) and 31] := SmallInt(W shr 40);
+          W := M[PC];
+          Continue;
+        end;
+        if W < atLHU then
+        begin
+          // SB
+          var A := X[(W shr 15) and 31] + SmallInt(W shr 40);
+          if A and MaskB = RamBase then
+          begin
+            var I := (A and OffMask) shr 2;
+            var S := (A and 3) shl 3;
+            M[I] := (Integer(M[I]) and not (255 shl S)) or ((X[(W shr 20) and 31] and 255) shl S);
+            W := M[PC];
+            Continue;
+          end;
+          Slow := A;
+          Break;
+        end;
+        if W >= atOR then
+        begin
+          // OR
+          X[(W shr 7) and 31] := X[(W shr 15) and 31] or X[(W shr 20) and 31];
+          W := M[PC];
+          Continue;
+        end;
+        if W >= atSRL then
+        begin
+          if W >= atLB then
+          begin
             // LB
             var A := X[(W shr 15) and 31] + SmallInt(W shr 40);
             if A and MaskB = RamBase then
@@ -646,206 +745,126 @@ begin
             Slow := A;
             Break;
           end;
-          if W >= atXORI then
-          begin
-            if W >= atSLTIU then
-            begin
-              if W >= atLHU then
-              begin
-                // LHU
-                var A := X[(W shr 15) and 31] + SmallInt(W shr 40);
-                if A and MaskH = RamBase then
-                begin
-                  X[(W shr 7) and 31] := (M[(A and OffMask) shr 2] shr ((A and 3) shl 3)) and 65535;
-                  W := M[PC];
-                  Continue;
-                end;
-                if Misaligned(W, A) then
-                begin
-                  W := M[PC];
-                  Continue;
-                end;
-                Slow := A;
-                Break;
-              end;
-              // SLTIU
-              if UInt64(X[(W shr 15) and 31]) < UInt64(SmallInt(W shr 40)) then X[
-                (W shr 7) and 31
-              ] := 1
-              else X[(W shr 7) and 31] := 0;
-              W := M[PC];
-              Continue;
-            end;
-            // XORI
-            X[(W shr 7) and 31] := X[(W shr 15) and 31] xor SmallInt(W shr 40);
-            W := M[PC];
-            Continue;
-          end;
-          // BGEU
-          if UInt64(X[(W shr 15) and 31]) >= UInt64(X[(W shr 20) and 31]) then
-          begin
-            var O := SmallInt(W shr 40);
-            PC := PC + O;
-            K := K - O;
-            if K + PC > Limit then Break;
-          end;
+          // SRL
+          X[(W shr 7) and 31] := X[(W shr 15) and 31] shr (X[(W shr 20) and 31] and 31);
           W := M[PC];
           Continue;
         end;
-        if W < atJR then
+        if W < atSLTI then
         begin
-          if W >= atADD then
-          begin
-            // ADD
-            X[(W shr 7) and 31] := X[(W shr 15) and 31] + X[(W shr 20) and 31];
-            W := M[PC];
-            Continue;
-          end;
-          // OR
-          X[(W shr 7) and 31] := X[(W shr 15) and 31] or X[(W shr 20) and 31];
-          W := M[PC];
-          Continue;
-        end;
-        if W < atLUI then
-        begin
-          if W >= atBNEZ then
-          begin
-            // BNEZ
-            if X[(W shr 15) and 31] <> 0 then
-            begin
-              var O := SmallInt(W shr 40);
-              PC := PC + O;
-              K := K - O;
-              if K + PC > Limit then Break;
-            end;
-            W := M[PC];
-            Continue;
-          end;
-          // JR
+          // LHU
           var A := X[(W shr 15) and 31] + SmallInt(W shr 40);
-          if A and MaskJ = RamBase then
+          if A and MaskH = RamBase then
           begin
-            var N := (A and OffMask) shr 2;
-            K := K + PC - N;
-            PC := N;
-            if K + PC > Limit then Break;
+            X[(W shr 7) and 31] := (M[(A and OffMask) shr 2] shr ((A and 3) shl 3)) and 65535;
+            W := M[PC];
+            Continue;
+          end;
+          if Misaligned(W, A) then
+          begin
             W := M[PC];
             Continue;
           end;
           Slow := A;
           Break;
         end;
-        if W >= atBEQZ then
-        begin
-          // BEQZ
-          if X[(W shr 15) and 31] = 0 then
-          begin
-            var O := SmallInt(W shr 40);
-            PC := PC + O;
-            K := K - O;
-            if K + PC > Limit then Break;
-          end;
-          W := M[PC];
-          Continue;
-        end;
         if W < atDIV then
         begin
-          // LUI
-          X[(W shr 7) and 31] := Integer(W and -4096);
-          W := M[PC];
-          Continue;
-        end;
-        if W >= atJALR then
-        begin
-          if W >= atBGE then
-          begin
-            // BGE
-            if X[(W shr 15) and 31] >= X[(W shr 20) and 31] then
-            begin
-              var O := SmallInt(W shr 40);
-              PC := PC + O;
-              K := K - O;
-              if K + PC > Limit then Break;
-            end;
-            W := M[PC];
-            Continue;
-          end;
           if W >= atORI then
           begin
-            if W >= atSRAI then
-            begin
-              // SRAI
-              X[(W shr 7) and 31] := Integer(Int64(X[(W shr 15) and 31]) shr ((W shr 20) and 31));
-              W := M[PC];
-              Continue;
-            end;
             // ORI
             X[(W shr 7) and 31] := X[(W shr 15) and 31] or SmallInt(W shr 40);
             W := M[PC];
             Continue;
           end;
-          // JALR
-          var A := X[(W shr 15) and 31] + SmallInt(W shr 40);
-          if A and MaskJ = RamBase then
-          begin
-            X[(W shr 7) and 31] := Integer((Int64(PC) shl 2) + RamBase);
-            var N := (A and OffMask) shr 2;
-            K := K + PC - N;
-            PC := N;
-            if K + PC > Limit then Break;
-            W := M[PC];
-            Continue;
-          end;
-          Slow := A;
-          Break;
-        end;
-        if W >= atNOP then
-        begin
-          // NOP
-          // fence and fence.i too: a store always clears what the decoder added to a word
+          // SLTI
+          if X[(W shr 15) and 31] < SmallInt(W shr 40) then X[(W shr 7) and 31] := 1
+          else X[(W shr 7) and 31] := 0;
           W := M[PC];
           Continue;
         end;
-        if W >= atSLL then
+        if W >= atMULHU then
         begin
-          // SLL
-          X[(W shr 7) and 31] := X[(W shr 15) and 31] shl (X[(W shr 20) and 31] and 31);
+          // MULHU
+          X[(W shr 7) and 31] := Integer(
+            ((Int64(X[(W shr 15) and 31]) and $FFFFFFFF) *
+                (Int64(X[(W shr 20) and 31]) and $FFFFFFFF)) shr 32
+          );
           W := M[PC];
           Continue;
         end;
-        // DIV
-        var D := X[(W shr 20) and 31];
-        if D <> 0 then X[(W shr 7) and 31] := Integer(Int64(X[(W shr 15) and 31]) div D)
-        else X[(W shr 7) and 31] := -1;
-        W := M[PC];
-        Continue;
-      end;
-      if W >= atSW then
-      begin
-        // SW
-        while True do
+        if W < atLX0 then
         begin
-          var A := X[(W shr 15) and 31] + SmallInt(W shr 40);
-          if A and MaskW = RamBase then
-            M[(A and OffMask) shr 2] := X[(W shr 20) and 31]
-          else if not Misaligned(W, A) then
-          begin
-            Slow := A;
-            Break;
-          end;
+          // DIV
+          var D := X[(W shr 20) and 31];
+          if D <> 0 then X[(W shr 7) and 31] := Integer(Int64(X[(W shr 15) and 31]) div D)
+          else X[(W shr 7) and 31] := -1;
           W := M[PC];
-          if W < atSW then Break;
-          if W >= atSW + OneOp then Break;
-          PC := PC + 1;
+          Continue;
         end;
-        if Slow <> NoAccess then
+        if W >= atSLT then
+        begin
+          // SLT
+          if X[(W shr 15) and 31] < X[(W shr 20) and 31] then X[(W shr 7) and 31] := 1
+          else X[(W shr 7) and 31] := 0;
+          W := M[PC];
+          Continue;
+        end;
+        if W >= atREMU then
+        begin
+          // REMU
+          var D := Int64(X[(W shr 20) and 31]) and $FFFFFFFF;
+          var N := X[(W shr 15) and 31];
+          if D <> 0 then X[(W shr 7) and 31] := Integer((Int64(N) and $FFFFFFFF) mod D)
+          else X[(W shr 7) and 31] := N;
+          W := M[PC];
+          Continue;
+        end;
+        if W >= atSRA then
+        begin
+          // SRA
+          X[(W shr 7) and 31] := Integer(
+            Int64(X[(W shr 15) and 31]) shr (X[(W shr 20) and 31] and 31)
+          );
+          W := M[PC];
+          Continue;
+        end;
+        if W >= atREM then
+        begin
+          // REM
+          var D := X[(W shr 20) and 31];
+          var N := X[(W shr 15) and 31];
+          if D <> 0 then X[(W shr 7) and 31] := Integer(Int64(N) mod D)
+          else X[(W shr 7) and 31] := N;
+          W := M[PC];
+          Continue;
+        end;
+        if W >= atMULH then
+        begin
+          // MULH
+          X[(W shr 7) and 31] := Integer(
+            (Int64(X[(W shr 15) and 31]) * Int64(X[(W shr 20) and 31])) shr 32
+          );
+          W := M[PC];
+          Continue;
+        end;
+        if W < atMULHSU then
+        begin
+          // LX0
+          // A load to x0: only its access matters
+          Slow := X[(W shr 15) and 31] + SmallInt(W shr 40);
           Break;
+        end;
+        // MULHSU
+        X[(W shr 7) and 31] := Integer(
+          (Int64(X[(W shr 15) and 31]) * (Int64(X[(W shr 20) and 31]) and $FFFFFFFF)) shr 32
+        );
         W := M[PC];
         Continue;
       end;
-      if W < atXOR then
+      if W >= atSWSP then
       begin
-        if W < atBNE then
+        if W >= atBEQZ then
         begin
           if W >= atLBU then
           begin
@@ -860,16 +879,8 @@ begin
             Slow := A;
             Break;
           end;
-          // UNDECODED
-          PC := PC - 1;
-          M[PC] := Decode(Integer(W), PC);
-          W := M[PC];
-          Continue;
-        end;
-        if W >= atBLTU then
-        begin
-          // BLTU
-          if UInt64(X[(W shr 15) and 31]) < UInt64(X[(W shr 20) and 31]) then
+          // BEQZ
+          if X[(W shr 15) and 31] = 0 then
           begin
             var O := SmallInt(W shr 40);
             PC := PC + O;
@@ -879,6 +890,59 @@ begin
           W := M[PC];
           Continue;
         end;
+        // SWSP
+        while True do
+        begin
+          var A := X[2] + SmallInt(W shr 40);
+          if A and MaskW = RamBase then
+            M[(A and OffMask) shr 2] := X[(W shr 20) and 31]
+          else if not Misaligned(W, A) then
+          begin
+            Slow := A;
+            Break;
+          end;
+          W := M[PC];
+          if W < atSWSP then Break;
+          if W >= atSWSP + OneOp then Break;
+          PC := PC + 1;
+        end;
+        if Slow <> NoAccess then
+          Break;
+        W := M[PC];
+        Continue;
+      end;
+      if W >= atADDS then
+      begin
+        if W >= atADDI then
+        begin
+          // ADDI
+          X[(W shr 7) and 31] := X[(W shr 15) and 31] + SmallInt(W shr 40);
+          W := M[PC];
+          Continue;
+        end;
+        // ADDS
+        var R := (W shr 7) and 31;
+        X[R] := X[R] + X[(W shr 20) and 31];
+        W := M[PC];
+        Continue;
+      end;
+      if W < atSRAI then
+      begin
+        if W >= atADD then
+        begin
+          // ADD
+          X[(W shr 7) and 31] := X[(W shr 15) and 31] + X[(W shr 20) and 31];
+          W := M[PC];
+          Continue;
+        end;
+        // UNDECODED
+        PC := PC - 1;
+        M[PC] := Decode(Integer(W), PC);
+        W := M[PC];
+        Continue;
+      end;
+      if W >= atBNE then
+      begin
         // BNE
         if X[(W shr 15) and 31] <> X[(W shr 20) and 31] then
         begin
@@ -890,39 +954,29 @@ begin
         W := M[PC];
         Continue;
       end;
-      if W < atJ then
+      if W >= atLUI then
       begin
-        // XOR
-        X[(W shr 7) and 31] := X[(W shr 15) and 31] xor X[(W shr 20) and 31];
-        W := M[PC];
-        Continue;
-      end;
-      if W < atBLT then
-      begin
-        // J
-        var O := SmallInt(W shr 40);
-        PC := PC + O;
-        K := K - O;
-        if K + PC > Limit then Break;
-        W := M[PC];
-        Continue;
-      end;
-      if W >= atSB then
-      begin
-        // SB
-        var A := X[(W shr 15) and 31] + SmallInt(W shr 40);
-        if A and MaskB = RamBase then
+        if W >= atSLTIU then
         begin
-          var I := (A and OffMask) shr 2;
-          var S := (A and 3) shl 3;
-          M[I] := (Integer(M[I]) and not (255 shl S)) or ((X[(W shr 20) and 31] and 255) shl S);
+          if W >= atXORI then
+          begin
+            // XORI
+            X[(W shr 7) and 31] := X[(W shr 15) and 31] xor SmallInt(W shr 40);
+            W := M[PC];
+            Continue;
+          end;
+          // SLTIU
+          if UInt64(X[(W shr 15) and 31]) < UInt64(SmallInt(W shr 40)) then X[(W shr 7) and 31] := 1
+          else X[(W shr 7) and 31] := 0;
           W := M[PC];
           Continue;
         end;
-        Slow := A;
-        Break;
+        // LUI
+        X[(W shr 7) and 31] := Integer(W and -4096);
+        W := M[PC];
+        Continue;
       end;
-      if W < atAMO then
+      if W >= atBLT then
       begin
         // BLT
         if X[(W shr 15) and 31] < X[(W shr 20) and 31] then
@@ -935,196 +989,76 @@ begin
         W := M[PC];
         Continue;
       end;
-      if W >= atMUL then
+      if W < atAMO then
       begin
-        // MUL
-        X[(W shr 7) and 31] := X[(W shr 15) and 31] * X[(W shr 20) and 31];
+        // SRAI
+        X[(W shr 7) and 31] := Integer(Int64(X[(W shr 15) and 31]) shr ((W shr 20) and 31));
         W := M[PC];
         Continue;
       end;
-      if W < atMULHU then
+      if W >= atNOP then
       begin
-        // AMO
-        var A := X[(W shr 15) and 31];
-        if A and MaskW = RamBase then
+        // NOP
+        // fence and fence.i too: a store always clears what the decoder added to a word
+        W := M[PC];
+        Continue;
+      end;
+      // AMO
+      var A := X[(W shr 15) and 31];
+      if A and MaskW = RamBase then
+      begin
+        var I := (A and OffMask) shr 2;
+        var Old := Integer(M[I]);
+        var V := X[(W shr 20) and 31];
+        var F := SmallInt(W shr 40);
+        if F = 0 then
+          M[I] := Old + V
+        else if F = 1 then
+          M[I] := V
+        else if F = 8 then
+          M[I] := Old or V
+        else if F = 12 then
+          M[I] := Old and V
+        else if F = 4 then
+          M[I] := Old xor V
+        else if F = 16 then
         begin
-          var I := (A and OffMask) shr 2;
-          var Old := Integer(M[I]);
-          var V := X[(W shr 20) and 31];
-          var F := SmallInt(W shr 40);
-          if F = 0 then
-            M[I] := Old + V
-          else if F = 1 then
-            M[I] := V
-          else if F = 8 then
-            M[I] := Old or V
-          else if F = 12 then
-            M[I] := Old and V
-          else if F = 4 then
-            M[I] := Old xor V
-          else if F = 16 then
-          begin
-            if V < Old then M[I] := V else M[I] := Old;
-          end
-          else if F = 20 then
-          begin
-            if V > Old then M[I] := V else M[I] := Old;
-          end
-          else if F = 24 then
-          begin
-            if UInt64(V) < UInt64(Old) then M[I] := V else M[I] := Old;
-          end
-          else
-          begin
-            if UInt64(V) > UInt64(Old) then M[I] := V else M[I] := Old;
-          end;
-          X[(W shr 7) and 31] := Old;
-          X[0] := 0;
-          W := M[PC];
-          Continue;
-        end;
-        Slow := A;
-        Break;
-      end;
-      if W < atSC then
-      begin
-        // MULHU
-        X[(W shr 7) and 31] := Integer(
-          ((Int64(X[(W shr 15) and 31]) and $FFFFFFFF) *
-              (Int64(X[(W shr 20) and 31]) and $FFFFFFFF)) shr 32
-        );
-        W := M[PC];
-        Continue;
-      end;
-      if W < atSRA then
-      begin
-        // SC
-        var A := X[(W shr 15) and 31];
-        if A and MaskW = RamBase then
+          if V < Old then M[I] := V else M[I] := Old;
+        end
+        else if F = 20 then
         begin
-          if FReservation = A then
-          begin
-            M[(A and OffMask) shr 2] := X[(W shr 20) and 31];
-            X[(W shr 7) and 31] := 0;
-          end
-          else
-            X[(W shr 7) and 31] := 1;
-          X[0] := 0;
-          // No aligned address is 1
-          FReservation := 1;
-          W := M[PC];
-          Continue;
-        end;
-        Slow := A;
-        Break;
-      end;
-      if W < atLX0 then
-      begin
-        if W >= atSLTI then
+          if V > Old then M[I] := V else M[I] := Old;
+        end
+        else if F = 24 then
         begin
-          // SLTI
-          if X[(W shr 15) and 31] < SmallInt(W shr 40) then X[(W shr 7) and 31] := 1
-          else X[(W shr 7) and 31] := 0;
-          W := M[PC];
-          Continue;
+          if UInt64(V) < UInt64(Old) then M[I] := V else M[I] := Old;
+        end
+        else
+        begin
+          if UInt64(V) > UInt64(Old) then M[I] := V else M[I] := Old;
         end;
-        // SRA
-        X[(W shr 7) and 31] := Integer(
-          Int64(X[(W shr 15) and 31]) shr (X[(W shr 20) and 31] and 31)
-        );
+        X[(W shr 7) and 31] := Old;
+        X[0] := 0;
         W := M[PC];
         Continue;
       end;
-      if W >= atDIVU then
-      begin
-        // DIVU
-        var D := Int64(X[(W shr 20) and 31]) and $FFFFFFFF;
-        if D <> 0 then X[(W shr 7) and 31] := Integer(
-          (Int64(X[(W shr 15) and 31]) and $FFFFFFFF) div D
-        )
-        else X[(W shr 7) and 31] := -1;
-        W := M[PC];
-        Continue;
-      end;
-      if W >= atREMU then
-      begin
-        // REMU
-        var D := Int64(X[(W shr 20) and 31]) and $FFFFFFFF;
-        var N := X[(W shr 15) and 31];
-        if D <> 0 then X[(W shr 7) and 31] := Integer((Int64(N) and $FFFFFFFF) mod D)
-        else X[(W shr 7) and 31] := N;
-        W := M[PC];
-        Continue;
-      end;
-      if W >= atREM then
-      begin
-        // REM
-        var D := X[(W shr 20) and 31];
-        var N := X[(W shr 15) and 31];
-        if D <> 0 then X[(W shr 7) and 31] := Integer(Int64(N) mod D) else X[(W shr 7) and 31] := N;
-        W := M[PC];
-        Continue;
-      end;
-      if W >= atSLT then
-      begin
-        // SLT
-        if X[(W shr 15) and 31] < X[(W shr 20) and 31] then X[(W shr 7) and 31] := 1
-        else X[(W shr 7) and 31] := 0;
-        W := M[PC];
-        Continue;
-      end;
-      if W >= atMULH then
-      begin
-        // MULH
-        X[(W shr 7) and 31] := Integer(
-          (Int64(X[(W shr 15) and 31]) * Int64(X[(W shr 20) and 31])) shr 32
-        );
-        W := M[PC];
-        Continue;
-      end;
-      if W < atMULHSU then
-      begin
-        // LX0
-        // A load to x0: only its access matters
-        Slow := X[(W shr 15) and 31] + SmallInt(W shr 40);
-        Break;
-      end;
-      // MULHSU
-      X[(W shr 7) and 31] := Integer(
-        (Int64(X[(W shr 15) and 31]) * (Int64(X[(W shr 20) and 31]) and $FFFFFFFF)) shr 32
-      );
-      W := M[PC];
-      Continue;
+      Slow := A;
+      Break;
     end;
-    if W >= atJAL then
+    if W < atXOR then
     begin
-      if W >= atLW then
+      if W >= atAUIPC then
       begin
-        // LW
-        while True do
+        if W >= atMV then
         begin
-          var A := X[(W shr 15) and 31] + SmallInt(W shr 40);
-          if A and MaskW = RamBase then
-            X[(W shr 7) and 31] := Integer(M[(A and OffMask) shr 2])
-          else if not Misaligned(W, A) then
-          begin
-            Slow := A;
-            Break;
-          end;
+          // MV
+          X[(W shr 7) and 31] := X[(W shr 15) and 31];
           W := M[PC];
-          if W < atLW then Break;
-          PC := PC + 1;
+          Continue;
         end;
-        if Slow <> NoAccess then
-          Break;
-        W := M[PC];
-        Continue;
-      end;
-      if W >= atSRLI then
-      begin
-        if W >= atANDI then
+        if W >= atJAL then
         begin
-          if W >= atBEQ then
+          if W >= atBGE then
           begin
             if W >= atAND then
             begin
@@ -1133,8 +1067,8 @@ begin
               W := M[PC];
               Continue;
             end;
-            // BEQ
-            if X[(W shr 15) and 31] = X[(W shr 20) and 31] then
+            // BGE
+            if X[(W shr 15) and 31] >= X[(W shr 20) and 31] then
             begin
               var O := SmallInt(W shr 40);
               PC := PC + O;
@@ -1144,103 +1078,192 @@ begin
             W := M[PC];
             Continue;
           end;
-          // ANDI
-          X[(W shr 7) and 31] := X[(W shr 15) and 31] and SmallInt(W shr 40);
+          // JAL
+          X[(W shr 7) and 31] := Integer((Int64(PC) shl 2) + RamBase);
+          var O := SmallInt(W shr 40);
+          PC := PC + O;
+          K := K - O;
+          if K + PC > Limit then Break;
           W := M[PC];
           Continue;
         end;
-        // SRLI
-        X[(W shr 7) and 31] := X[(W shr 15) and 31] shr ((W shr 20) and 31);
-        W := M[PC];
-        Continue;
-      end;
-      if W >= atLI then
-      begin
-        // LI
-        X[(W shr 7) and 31] := SmallInt(W shr 40);
-        W := M[PC];
-        Continue;
-      end;
-      if W < atAUIPC then
-      begin
-        // JAL
-        X[(W shr 7) and 31] := Integer((Int64(PC) shl 2) + RamBase);
-        var O := SmallInt(W shr 40);
-        PC := PC + O;
-        K := K - O;
-        if K + PC > Limit then Break;
-        W := M[PC];
-        Continue;
-      end;
-      if W >= atSUB then
-      begin
-        // SUB
-        X[(W shr 7) and 31] := X[(W shr 15) and 31] - X[(W shr 20) and 31];
-        W := M[PC];
-        Continue;
-      end;
-      if W < atSRL then
-      begin
+        if W >= atSRLI then
+        begin
+          // SRLI
+          X[(W shr 7) and 31] := X[(W shr 15) and 31] shr ((W shr 20) and 31);
+          W := M[PC];
+          Continue;
+        end;
         // AUIPC
         X[(W shr 7) and 31] := Integer((W and -4096) + (Int64(PC) shl 2) + AuipcBias);
         W := M[PC];
         Continue;
       end;
-      if W >= atSLTU then
+      // SW
+      while True do
       begin
-        // SLTU
-        if UInt64(X[(W shr 15) and 31]) < UInt64(X[(W shr 20) and 31]) then X[(W shr 7) and 31] := 1
-        else X[(W shr 7) and 31] := 0;
-        W := M[PC];
-        Continue;
-      end;
-      if W < atLH then
-      begin
-        // SRL
-        X[(W shr 7) and 31] := X[(W shr 15) and 31] shr (X[(W shr 20) and 31] and 31);
-        W := M[PC];
-        Continue;
-      end;
-      if W >= atSH then
-      begin
-        // SH
         var A := X[(W shr 15) and 31] + SmallInt(W shr 40);
-        if A and MaskH = RamBase then
-        begin
-          var I := (A and OffMask) shr 2;
-          var S := (A and 3) shl 3;
-          M[I] := (Integer(M[I]) and not (65535 shl S)) or ((X[(W shr 20) and 31] and 65535) shl S);
-          W := M[PC];
-          Continue;
-        end;
-        if Misaligned(W, A) then
-        begin
-          W := M[PC];
-          Continue;
-        end;
-        Slow := A;
-        Break;
-      end;
-      if W >= atLR then
-      begin
-        // LR
-        var A := X[(W shr 15) and 31];
         if A and MaskW = RamBase then
+          M[(A and OffMask) shr 2] := X[(W shr 20) and 31]
+        else if not Misaligned(W, A) then
         begin
-          FReservation := A;
-          X[(W shr 7) and 31] := Integer(M[(A and OffMask) shr 2]);
-          X[0] := 0;
-          W := M[PC];
-          Continue;
+          Slow := A;
+          Break;
         end;
-        Slow := A;
-        Break;
+        W := M[PC];
+        if W < atSW then Break;
+        if W >= atSW + OneOp then Break;
+        PC := PC + 1;
       end;
-      // LH
+      if Slow <> NoAccess then
+        Break;
+      W := M[PC];
+      Continue;
+    end;
+    if W >= atLW then
+    begin
+      // LW
+      while True do
+      begin
+        var A := X[(W shr 15) and 31] + SmallInt(W shr 40);
+        if A and MaskW = RamBase then
+          X[(W shr 7) and 31] := Integer(M[(A and OffMask) shr 2])
+        else if not Misaligned(W, A) then
+        begin
+          Slow := A;
+          Break;
+        end;
+        W := M[PC];
+        if W < atLW then Break;
+        PC := PC + 1;
+      end;
+      if Slow <> NoAccess then
+        Break;
+      W := M[PC];
+      Continue;
+    end;
+    if W >= atBLTU then
+    begin
+      if W >= atBNEZ then
+      begin
+        // BNEZ
+        if X[(W shr 15) and 31] <> 0 then
+        begin
+          var O := SmallInt(W shr 40);
+          PC := PC + O;
+          K := K - O;
+          if K + PC > Limit then Break;
+        end;
+        W := M[PC];
+        Continue;
+      end;
+      if W >= atBGEU then
+      begin
+        // BGEU
+        if UInt64(X[(W shr 15) and 31]) >= UInt64(X[(W shr 20) and 31]) then
+        begin
+          var O := SmallInt(W shr 40);
+          PC := PC + O;
+          K := K - O;
+          if K + PC > Limit then Break;
+        end;
+        W := M[PC];
+        Continue;
+      end;
+      // BLTU
+      if UInt64(X[(W shr 15) and 31]) < UInt64(X[(W shr 20) and 31]) then
+      begin
+        var O := SmallInt(W shr 40);
+        PC := PC + O;
+        K := K - O;
+        if K + PC > Limit then Break;
+      end;
+      W := M[PC];
+      Continue;
+    end;
+    if W >= atJ then
+    begin
+      // J
+      var O := SmallInt(W shr 40);
+      PC := PC + O;
+      K := K - O;
+      if K + PC > Limit then Break;
+      W := M[PC];
+      Continue;
+    end;
+    if W < atBEQ then
+    begin
+      // XOR
+      X[(W shr 7) and 31] := X[(W shr 15) and 31] xor X[(W shr 20) and 31];
+      W := M[PC];
+      Continue;
+    end;
+    if W < atSLL then
+    begin
+      // BEQ
+      if X[(W shr 15) and 31] = X[(W shr 20) and 31] then
+      begin
+        var O := SmallInt(W shr 40);
+        PC := PC + O;
+        K := K - O;
+        if K + PC > Limit then Break;
+      end;
+      W := M[PC];
+      Continue;
+    end;
+    if W >= atSLTU then
+    begin
+      // SLTU
+      if UInt64(X[(W shr 15) and 31]) < UInt64(X[(W shr 20) and 31]) then X[(W shr 7) and 31] := 1
+      else X[(W shr 7) and 31] := 0;
+      W := M[PC];
+      Continue;
+    end;
+    if W < atLR then
+    begin
+      // SLL
+      X[(W shr 7) and 31] := X[(W shr 15) and 31] shl (X[(W shr 20) and 31] and 31);
+      W := M[PC];
+      Continue;
+    end;
+    if W >= atSH then
+    begin
+      if W >= atDIVU then
+      begin
+        if W >= atLH then
+        begin
+          // LH
+          var A := X[(W shr 15) and 31] + SmallInt(W shr 40);
+          if A and MaskH = RamBase then
+          begin
+            X[(W shr 7) and 31] := SmallInt(M[(A and OffMask) shr 2] shr ((A and 3) shl 3));
+            W := M[PC];
+            Continue;
+          end;
+          if Misaligned(W, A) then
+          begin
+            W := M[PC];
+            Continue;
+          end;
+          Slow := A;
+          Break;
+        end;
+        // DIVU
+        var D := Int64(X[(W shr 20) and 31]) and $FFFFFFFF;
+        if D <> 0 then X[(W shr 7) and 31] := Integer(
+          (Int64(X[(W shr 15) and 31]) and $FFFFFFFF) div D
+        )
+        else X[(W shr 7) and 31] := -1;
+        W := M[PC];
+        Continue;
+      end;
+      // SH
       var A := X[(W shr 15) and 31] + SmallInt(W shr 40);
       if A and MaskH = RamBase then
       begin
-        X[(W shr 7) and 31] := SmallInt(M[(A and OffMask) shr 2] shr ((A and 3) shl 3));
+        var I := (A and OffMask) shr 2;
+        var S := (A and 3) shl 3;
+        M[I] := (Integer(M[I]) and not (65535 shl S)) or ((X[(W shr 20) and 31] and 65535) shl S);
         W := M[PC];
         Continue;
       end;
@@ -1252,64 +1275,40 @@ begin
       Slow := A;
       Break;
     end;
-    if W >= atSWSP then
+    if W >= atSC then
     begin
-      if W >= atLWSP then
+      // SC
+      var A := X[(W shr 15) and 31];
+      if A and MaskW = RamBase then
       begin
-        // LWSP
-        while True do
+        if FReservation = A then
         begin
-          var A := X[2] + SmallInt(W shr 40);
-          if A and MaskW = RamBase then
-            X[(W shr 7) and 31] := Integer(M[(A and OffMask) shr 2])
-          else if not Misaligned(W, A) then
-          begin
-            Slow := A;
-            Break;
-          end;
-          W := M[PC];
-          if W < atLWSP then Break;
-          if W >= atLWSP + OneOp then Break;
-          PC := PC + 1;
-        end;
-        if Slow <> NoAccess then
-          Break;
+          M[(A and OffMask) shr 2] := X[(W shr 20) and 31];
+          X[(W shr 7) and 31] := 0;
+        end
+        else
+          X[(W shr 7) and 31] := 1;
+        X[0] := 0;
+        // No aligned address is 1
+        FReservation := 1;
         W := M[PC];
         Continue;
       end;
-      // SWSP
-      while True do
-      begin
-        var A := X[2] + SmallInt(W shr 40);
-        if A and MaskW = RamBase then
-          M[(A and OffMask) shr 2] := X[(W shr 20) and 31]
-        else if not Misaligned(W, A) then
-        begin
-          Slow := A;
-          Break;
-        end;
-        W := M[PC];
-        if W < atSWSP then Break;
-        if W >= atSWSP + OneOp then Break;
-        PC := PC + 1;
-      end;
-      if Slow <> NoAccess then
-        Break;
-      W := M[PC];
-      Continue;
+      Slow := A;
+      Break;
     end;
-    if W >= atADDS then
+    // LR
+    var A := X[(W shr 15) and 31];
+    if A and MaskW = RamBase then
     begin
-      // ADDS
-      var R := (W shr 7) and 31;
-      X[R] := X[R] + X[(W shr 20) and 31];
+      FReservation := A;
+      X[(W shr 7) and 31] := Integer(M[(A and OffMask) shr 2]);
+      X[0] := 0;
       W := M[PC];
       Continue;
     end;
-    // MV
-    X[(W shr 7) and 31] := X[(W shr 15) and 31];
-    W := M[PC];
-    Continue;
+    Slow := A;
+    Break;
     // </generated loop>
   end;
   FPC := PC;

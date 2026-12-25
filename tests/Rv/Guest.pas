@@ -33,7 +33,7 @@ const
   Prompt = '# ';
   Executable = 'dist/linux-x64/puyrv';
 
-// The kernel the tests boot: PUYRV_IMAGE, or images/dev.Image
+// The kernel the tests boot: PUYRV_IMAGE, or images/linux.Image
 function ImagePath: string;
 
 implementation
@@ -46,9 +46,9 @@ function ImagePath: string;
 begin
   Result := GetEnvironmentVariable('PUYRV_IMAGE');
   if Result = '' then
-    Result := 'images/dev.Image';
+    Result := 'images/linux.Image';
   if not TFile.Exists(Result) then
-    raise Exception.Create(Result + ' is missing: run scripts/fetch-dev-image.sh');
+    raise Exception.Create(Result + ' is missing: take it from a release, or run image/build.sh');
   if not TFile.Exists(Executable) then
     raise Exception.Create(Executable + ' is missing: run puy build');
 end;
