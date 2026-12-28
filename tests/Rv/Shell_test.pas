@@ -19,8 +19,7 @@ begin
   Guest.Expect(Prompt);
   Assert(Guest.Command('uname -a').Contains('riscv32 GNU/Linux'));
   var Listing := Guest.Command('ls /');
-  var Names: TArray<string> := ['bin', 'dev', 'etc', 'proc', 'sys', 'usr'];
-  for var Name in Names do
+  for var Name in ['bin', 'dev', 'etc', 'proc', 'sys', 'usr'] do
     Assert(Listing.Contains(Name), Listing);
   var Cpu := Guest.Command('cat /proc/cpuinfo');
   Assert(Cpu.Contains('rv32ima'), Cpu);

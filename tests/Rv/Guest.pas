@@ -56,9 +56,14 @@ end;
 constructor TGuest.Create(const Args: TArray<string>);
 begin
   inherited Create;
-  FProcess := TCommand.Create(Executable).Args(Args).Stdin(TStdio.Pipe).Stdout(
-    TStdio.Pipe
-  ).KillOnParentExit.Spawn;
+  FProcess := TCommand.Create(Executable)
+      .Args(Args)
+      .Stdin(TStdio.Pipe)
+      .Stdout(
+        TStdio.Pipe
+      )
+      .KillOnParentExit
+      .Spawn;
 end;
 
 function TGuest.ReadMore: Boolean;

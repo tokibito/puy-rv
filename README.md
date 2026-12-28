@@ -7,10 +7,10 @@ MMU のない Linux を起動し、BusyBox のシェルを使える。端末で�
 
 ## 使い方
 
-Puy 0.3.0 が要る。
+Puy 0.4.0 が要る。
 
 ```
-curl -fsSL https://github.com/puy-lang/puy/releases/download/v0.3.0/install.sh | PUY_VERSION=0.3.0 sh
+curl -fsSL https://github.com/puy-lang/puy/releases/download/v0.4.0/install.sh | PUY_VERSION=0.4.0 sh
 export PATH="$HOME/.puy/bin:$PATH"
 puy build
 ```
@@ -24,8 +24,7 @@ dist/linux-x64/puyrv images/linux.Image
 `scripts/fetch-dev-image.sh` で、開発に使ったビルド済みイメージ(`images/dev.Image`)も取得できる。vi はなく、Ctrl+C で
 コマンドを止められない。
 
-端末では Ctrl+A x で終わる。`poweroff` でも終わる。必要なのは実行ファイル 1 つとイメージだけ
-(端末を raw モードにするために `stty` を使う。なければ行単位の入力になる)。
+端末では Ctrl+A x で終わる。`poweroff` でも終わる。必要なのは実行ファイル 1 つとイメージだけ。
 
 ```
 puyrv linux.Image --until '# ' --save booted.zst    # プロンプトが出たところでスナップショットを保存
@@ -52,7 +51,7 @@ puyrv --help
 | `tools/genloop.pas` | 命令ループの生成。`scripts/profile-loop.sh --weights` で頻度を測り直す |
 | `src/Rv/DeviceTree.pas`、`Boot.pas` | DTB の生成とカーネルの起動 |
 | `src/Rv/Snapshot.pas` | スナップショット(Zstandard で圧縮) |
-| `src/Rv/Session.pas`、`Terminal.pas` | 標準入出力と UART の接続 |
+| `src/Rv/Session.pas` | 標準入出力と UART の接続 |
 | `web/` | ページ。エミュレーターは Worker で動く |
 | `image/` | Buildroot の設定 |
 
@@ -117,7 +116,7 @@ puy-rv は MIT(`LICENSE`)。リポジトリに、ほかのソフトウェアは�
 
 | 配布物 | 入っているもの | 表示とソースコード |
 | --- | --- | --- |
-| 実行ファイルの zip | Puy の実行環境(MIT と、NOTICE、THIRD-PARTY-NOTICES にあるもの) | zip の `puy/` |
+| 実行ファイルの zip | Puy の実行環境(MIT と、NOTICE、THIRD-PARTY-NOTICES にあるもの) | zip の `THIRD-PARTY-LICENSES.txt`(`puy licenses` が書く) |
 | サイト | 上と同じ実行環境(Web 用)、xterm.js(MIT)、下のイメージとそのスナップショット | `licenses/`。ページからもリンクする |
 | `linux.Image` | Linux(GPL-2.0-only)、BusyBox(GPL-2.0-only、一部 bzip2-1.0.6)、uClibc-ng(LGPL-2.1-or-later) | `linux.Image.licenses.txt` と、`image/RELEASE` のリリースの `linux-sources.tar` |
 

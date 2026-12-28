@@ -20,6 +20,8 @@ type
     FStopTextSeen: Boolean;
     FTail: TBytes;
     FTailSize: Integer;
+    FToTerminal: Boolean;
+    FLastShown: Byte;
     procedure ReadInput;
     procedure ShowOutput;
     procedure WaitForInterrupt;
@@ -39,6 +41,11 @@ type
     property StopTextSeen: Boolean read FStopTextSeen;
   end;
 
+// What to write to a terminal whose raw mode still turns a line feed into a carriage return and a
+// line feed, as TConsole.WithRawMode leaves it (FRICTION.md R-12): a line feed alone becomes ESC D,
+// which goes down in the same column. Last is the byte before Bytes, and then the last of them.
+function ForTerminal(const Bytes: TBytes; var Last: Byte): TBytes;
+
 implementation
 
 uses
@@ -53,11 +60,25 @@ const
   TailLimit = 16384;
   EscapeByte = 1; // Ctrl+A
 
+function ForTerminal(const Bytes: TBytes; var Last: Byte): TBytes;
+begin
+  Result := nil;
+  for var B in Bytes do
+  begin
+    if (B = 10) and (Last <> 13) then
+      Result := Result + [27, Ord('D')]
+    else
+      Result := Result + [B];
+    Last := B;
+  end;
+end;
+
 constructor TSession.Create(AMachine: TMachine);
 begin
   inherited Create;
   FMachine := AMachine;
   SetLength(FTail, TailLimit * 2);
+  FToTerminal := TConsole.IsTerminal(TStandardStream.Output);
 end;
 
 procedure TSession.UseEscape;
@@ -120,7 +141,10 @@ end;
 procedure TSession.Write(const Bytes: TBytes);
 begin
   Remember(Bytes);
-  TConsole.Output.Write(Bytes, 0, Length(Bytes));
+  var Shown := Bytes;
+  if FToTerminal then
+    Shown := ForTerminal(Bytes, FLastShown);
+  TConsole.Output.Write(Shown, 0, Length(Shown));
   Flush(Output);
 end;
 

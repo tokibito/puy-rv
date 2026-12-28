@@ -4,13 +4,13 @@ program PuyRv;
 
 uses
   Puy.CommandLine,
+  Puy.Console,
   Puy.Net.HttpClient,
   Rv.Boot,
   Rv.Elf,
   Rv.Machine,
   Rv.Session,
   Rv.Snapshot,
-  Rv.Terminal,
   System.Diagnostics,
   System.IOUtils,
   System.SysUtils;
@@ -85,15 +85,20 @@ begin
       Session.StopAtText(Options.Until_);
     var First := Machine.InstructionCount;
     var Watch := TStopwatch.StartNew;
-    var Raw := UseRawTerminal;
-    if Raw then
+    if TConsole.IsTerminal(TStandardStream.Input) then
+    begin
+      // The guest gets each key at once, Ctrl+C too, and echoes it itself
       Session.UseEscape;
-    try
+      TConsole.WithRawMode(
+        procedure
+        begin
+          Session.Run(Options.MaxInstructions);
+        end,
+        [TRawModeOption.CtrlCAsByte]
+      );
+    end
+    else
       Session.Run(Options.MaxInstructions);
-    finally
-      if Raw then
-        RestoreTerminal;
-    end;
     if Options.Stats then
     begin
       var Count := Machine.InstructionCount - First;

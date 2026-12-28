@@ -21,9 +21,15 @@ begin
     'puyrv-' + TGUID.NewGuid.ToString.Substring(1, 8) + '.zst'
   );
   try
-    var Boot := TGuest.Create(
-      [ImagePath, '--instruction-clock', '20', '--until', Prompt, '--save', Path]
-    );
+    var Boot := TGuest.Create([
+      ImagePath,
+      '--instruction-clock',
+      '20',
+      '--until',
+      Prompt,
+      '--save',
+      Path
+    ]);
     Boot.Expect(Prompt);
     Assert(Boot.Finish = 0);
 

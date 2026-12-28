@@ -140,7 +140,7 @@ type
 
     // The words of the RAM, for the snapshots
     function RamIndexIsZero(First, Count: Integer): Boolean;
-    function GetWordAt(Index: Integer): Integer;
+    function GetWords(First, Count: Integer): TArray<Integer>;
     procedure SetWordAt(Index, Value: Integer);
     // The rest of the state as numbers, for the snapshots
     function SaveState: TArray<Int64>;
@@ -163,6 +163,9 @@ var
 {$ENDIF}
 
 implementation
+
+uses
+  Puy.Bytes;
 
 const
   // Written by tools/genloop.pas from Loop.tmpl and Loop.weights: do not edit
@@ -351,7 +354,7 @@ begin
   var F3 := (W shr 12) and 7;
   var F7 := (W shr 25) and 127;
   // The I immediate
-  var ImmI := Integer(Int64(W) shr 20);
+  var ImmI := W.ShiftRightArithmetic(20);
   Op := opSYSTEM; // illegal unless found below
   Imm := 0;
   if At >= FRamSize div 4 then
@@ -363,7 +366,7 @@ begin
       Op := opAUIPC;
     $6F:
     begin
-      var Offset := (Integer(Int64(W) shr 11) and Integer(-1048576)) or (W and $FF000) or
+      var Offset := (W.ShiftRightArithmetic(11) and Integer(-1048576)) or (W and $FF000) or
           ((W shr 9) and $800) or ((W shr 20) and $7FE);
       var Target := Int64(At) + Offset div 4;
       Imm := Offset div 4 - 1;
@@ -387,7 +390,7 @@ begin
       end;
     $63:
     begin
-      var Offset := (Integer(Int64(W) shr 19) and Integer(-4096)) or ((W shl 4) and $800) or
+      var Offset := (W.ShiftRightArithmetic(19) and Integer(-4096)) or ((W shl 4) and $800) or
           ((W shr 20) and $7E0) or ((W shr 7) and $1E);
       var Target := At + Offset div 4;
       Imm := Offset div 4 - 1;
@@ -1438,7 +1441,7 @@ begin
     $6F:
     begin
       // jal further than the loop goes, or to a wrong address
-      var Offset := (Integer(Int64(I) shr 11) and Integer(-1048576)) or (I and $FF000) or
+      var Offset := (I.ShiftRightArithmetic(11) and Integer(-1048576)) or (I and $FF000) or
           ((I shr 9) and $800) or ((I shr 20) and $7FE);
       Result := JumpTo(Int64(At) shl 2 + RamBase + Offset, At);
       if (Rd <> 0) and (Offset and 3 = 0) then
@@ -1448,7 +1451,7 @@ begin
       if (F3 <> 2) and (F3 <> 3) then
       begin
         // A branch to a wrong address: an exception only if it is taken
-        var Offset := (Integer(Int64(I) shr 19) and Integer(-4096)) or ((I shl 4) and $800) or
+        var Offset := (I.ShiftRightArithmetic(19) and Integer(-4096)) or ((I shl 4) and $800) or
             ((I shr 20) and $7E0) or ((I shr 7) and $1E);
         var A := FX[Rs1];
         var B := FX[(I shr 20) and 31];
@@ -1770,7 +1773,7 @@ begin
       $BFFC:
         Value := Integer(GetTime shr 32);
     end;
-    Value := Integer(Int64(Value) shr ((Address and 3) shl 3));
+    Value := Value.ShiftRightArithmetic((Address and 3) shl 3);
   end
   else if (Address >= PlicBase) and (Address < PlicBase + $400000) and (Size = 4) then
   begin
@@ -1996,12 +1999,14 @@ begin
     Store(Integer(At + I + RamBase), 1, Bytes[Offset + I]);
     Inc(I);
   end;
-  while I + 4 <= Count do
+  if I + 4 <= Count then
   begin
-    var P := Offset + I;
-    FRam[(At + I) shr 2] := Bytes[P] or (Bytes[P + 1] shl 8) or (Bytes[P + 2] shl 16) or
-        (Bytes[P + 3] shl 24);
-    Inc(I, 4);
+    var M := FRam;
+    var First := (At + I) shr 2;
+    var Words := BytesToIntegers(Bytes, Offset + I, (Count - I) div 4);
+    for var N := 0 to High(Words) do
+      M[First + N] := Words[N];
+    Inc(I, Length(Words) * 4);
   end;
   while I < Count do
   begin
@@ -2032,9 +2037,12 @@ begin
   Result := True;
 end;
 
-function TMachine.GetWordAt(Index: Integer): Integer;
+function TMachine.GetWords(First, Count: Integer): TArray<Integer>;
 begin
-  Result := Integer(FRam[Index]);
+  var M := FRam;
+  SetLength(Result, Count);
+  for var I := 0 to Count - 1 do
+    Result[I] := Integer(M[First + I]);
 end;
 
 procedure TMachine.SetWordAt(Index, Value: Integer);
