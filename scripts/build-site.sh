@@ -30,12 +30,9 @@ tar -xzf build/xterm.tgz -C site/xterm --strip-components=1 package/LICENSE
 tar -xzf build/fit.tgz -C site/xterm --strip-components=2 package/lib/addon-fit.js
 
 # The licenses of all of it
-scripts/fetch-notices.sh web
 mkdir -p site/licenses
 cp LICENSE site/licenses/puy-rv.txt
-for file in LICENSE NOTICE THIRD-PARTY-NOTICES; do
-    cp "build/notices/web/$file" "site/licenses/puy-$file.txt"
-done
+puy licenses --with-text --include-toolchain --target web > site/licenses/puy.txt
 mv site/xterm/LICENSE site/licenses/xterm.txt
 tar -xzOf build/fit.tgz package/LICENSE > site/licenses/xterm-addon-fit.txt
 if [ -f "$IMAGE.licenses.txt" ]; then
@@ -54,8 +51,8 @@ repository = 'https://github.com/tokibito/puy-rv'
 image = [{**v, 'text': 'licenses/linux-image.txt'} if sys.argv[3] else v for v in json.load(open(sys.argv[1]))]
 versions = [
     {'name': 'puy-rv', 'version': package['version'], 'license': package['license'], 'url': repository, 'text': 'licenses/puy-rv.txt'},
-    {'name': 'Puy', 'version': package['toolchain'], 'license': 'MIT', 'url': 'https://github.com/puy-lang/puy', 'text': 'licenses/puy-LICENSE.txt'},
-    {'name': 'Puy に含まれるもの', 'version': '', 'license': '表示の一覧', 'url': 'licenses/puy-NOTICE.txt', 'text': 'licenses/puy-THIRD-PARTY-NOTICES.txt'},
+    {'name': 'Puy', 'version': package['toolchain'], 'license': 'MIT', 'url': 'https://github.com/puy-lang/puy', 'text': 'licenses/puy.txt'},
+    {'name': 'Puy に含まれるもの', 'version': '', 'license': '表示の一覧', 'url': 'licenses/puy.txt', 'text': 'licenses/puy.txt'},
     *image,
     {'name': 'xterm.js', 'version': sys.argv[2], 'license': 'MIT', 'url': 'https://github.com/xtermjs/xterm.js', 'text': 'licenses/xterm.txt'},
     {'name': '@xterm/addon-fit', 'version': sys.argv[4], 'license': 'MIT', 'url': 'https://github.com/xtermjs/xterm.js', 'text': 'licenses/xterm-addon-fit.txt'},

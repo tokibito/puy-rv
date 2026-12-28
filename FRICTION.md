@@ -1,11 +1,29 @@
 # FRICTION
 
-Puy 0.3.0 で puy-rv を書いていて見つけた不具合、不足、遅い箇所。見つけた順に番号を振る。
+Puy 0.3.0 で puy-rv を書いていて見つけた不具合、不足、遅い箇所。見つけた順に番号を振る。R-12 からは 0.4.0 で見つけた。
+各項目の本文は 0.3.0 での記録で、0.4.0 で確かめ直した結果は次の表にある。
 重要度順のまとめは `REPORT.md` にある。
 
 - 種類: **不具合** / **不足** / **性能** / **書きにくさ**
 - 影響: 高(設計を変えた) / 中(迂回できるが手間か損失がある) / 低
 - 再現コードは `puy run ファイル` で動く。時間は開発機(4 コアの仮想マシン)での値
+
+## Puy 0.4.0 での状態
+
+| 番号 | 状態 | 0.4.0 で確かめたことと、puy-rv の対応 |
+| --- | --- | --- |
+| R-01 `case` | 解消 | 二分探索になった。100 個のラベルで先頭 44 ms、末尾 71 ms。命令ループは頻度の木のほうが約 5 % 速いので、生成を続ける(DECISIONS.md D-03) |
+| R-02 `{$I}` | 残る | 同じ `E0210` |
+| R-03 整数の配列 | 解消 | `TArray<Integer>` は 1 要素 4 バイト。RAM は復号の結果を入れるので `Int64` のまま(D-02) |
+| R-04 端末 | 解消 | `TConsole.IsTerminal` と `WithRawMode` に替え、`stty` と `src/Rv/Terminal.pas` をやめた。R-12 が残る |
+| R-05 算術右シフト | 解消 | `ShiftRightArithmetic` を復号などで使う。命令ループでは使わない(R-13) |
+| R-06 一括変換 | 解消 | `Puy.Bytes`。カーネル、スナップショット、ELF の読み込みで使う |
+| R-07 範囲検査 | 一部 | 既定の違いは同じ。切り詰めを明示する `Integer.Truncate` が入った。`Snapshot.pas` の `{$R-}` は要らなくなった |
+| R-08 Web 版の大きさ | 残る | 6,383,739 バイト、`--compress` で 2,162,730 バイトに増えた |
+| R-09 比較と分岐 | 残る | `case` の二分探索でも、離れた本体へは `Jmp` が 1 つ増える |
+| R-10 外側の `Continue` | 残る | ラベルは `E3001` |
+| R-11 ライセンス表示 | 解消 | `puy licenses --with-text --include-toolchain`。`puy build` も案内を出す。`scripts/fetch-notices.sh` をやめた |
+| 配列の `Delete` / `Insert` | 変更履歴では解消 | puy-rv では使っていないので、確かめていない |
 
 ## R-01 性能・高: `case` が分岐表にならず、上から順の比較になる
 
@@ -187,6 +205,52 @@ ls ~/.puy/bin                            # puy puy-runtime puy-stub だけ
 
 迂回: `scripts/fetch-notices.sh` が配布アーカイブから取り出す。
 
+## R-12 不足・低: `WithRawMode` の間も、端末が改行を変換する(0.4.0)
+
+`stty raw` と違い、出力の処理(termios の `OPOST`)が有効なまま残る。書いた LF は CR LF になり、桁を保って 1 行下へ
+動かすつもりの LF が行頭へ戻る。端末の制御をゲストに任せるエミュレーターや、端末の中継では困る。選択肢もない
+(`TRawModeOption` は `CtrlCAsByte` だけ)。
+
+```pascal
+program R12;
+uses Puy.Console;
+begin
+  TConsole.WithRawMode(
+    procedure
+    begin
+      Write('ab'#10'cd'); // cd が行頭に出る。stty raw なら ab の右下
+    end
+  );
+end.
+```
+
+迂回: 出力先が端末のとき、CR に続かない LF を `ESC D`(桁を保って 1 行下へ)に替える(`src/Rv/Session.pas`)。
+
+## R-13 性能・低: `ShiftRightArithmetic` が、`Int64` に広げる書き方より遅い(0.4.0)
+
+インライン展開はされるが、値への参照を作って読む命令と、シフト量のマスクが加わる。2,000 万回で 236 ms、広げる書き方は
+130 ms。
+
+```pascal
+program R13;
+{$R-}
+uses System.Diagnostics;
+begin
+  var X := -123456789;
+  var Sum := 0;
+  var Watch := TStopwatch.StartNew;
+  for var I := 1 to 20000000 do
+    Sum := Sum xor Integer(Int64(X) shr (I and 31));
+  WriteLn(Sum, ' ', Watch.ElapsedMilliseconds, ' ms');
+  Watch := TStopwatch.StartNew;
+  for var I := 1 to 20000000 do
+    Sum := Sum xor X.ShiftRightArithmetic(I and 31);
+  WriteLn(Sum, ' ', Watch.ElapsedMilliseconds, ' ms');
+end.
+```
+
+迂回: 命令ループでは、広げる書き方のままにした。
+
 ## 既知の不具合
 
-配列の `Delete` / `Insert` に変数を渡すと結果が壊れる不具合は、指示のとおり使わないことで避けた。
+(0.3.0)配列の `Delete` / `Insert` に変数を渡すと結果が壊れる不具合は、指示のとおり使わないことで避けた。

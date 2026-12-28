@@ -9,11 +9,22 @@ implementation
 uses
   Puy.Testing,
   Rv.Guest,
+  Rv.Session,
   System.SysUtils;
 
 const
   CtrlC = #3;
   Escape = #27;
+
+[Test]
+procedure LineFeedsKeepTheColumnOfATerminal;
+begin
+  var Last: Byte := 0;
+  var Shown := ForTerminal([65, 10, 66, 13, 10, 13], Last);
+  Assert(TEncoding.UTF8.GetString(Shown) = 'A'#27'DB'#13#10#13);
+  // The carriage return may be the end of what was shown before
+  Assert(TEncoding.UTF8.GetString(ForTerminal([10, 10], Last)) = #10#27'D');
+end;
 
 [Test]
 procedure CtrlCStopsCommands;

@@ -11,9 +11,6 @@ unit Rv.Snapshot;
 //
 // The numbers are little-endian.
 
-// Words are cut to 32 bits
-{$R-}
-
 interface
 
 uses
@@ -29,34 +26,39 @@ function LoadSnapshot(const Bytes: TBytes; out Console: TBytes): TMachine;
 implementation
 
 uses
-  Puy.Zstd;
+  Puy.Bytes,
+  Puy.Zstd,
+  System.Generics.Collections;
 
 const
   Magic = 'PUYRVSN1';
   PageWords = 1024;
+  PageBytes = PageWords * 4;
 
 procedure Put32(var B: TBytes; var At: Integer; Value: Integer);
 begin
-  B[At] := Value and 255;
-  B[At + 1] := (Value shr 8) and 255;
-  B[At + 2] := (Value shr 16) and 255;
-  B[At + 3] := (Value shr 24) and 255;
+  WriteInteger(B, At, Value);
   Inc(At, 4);
+end;
+
+// Raises an exception unless Count more bytes follow
+procedure Need(const B: TBytes; At: Integer; Count: Int64);
+begin
+  if (Count < 0) or (At + Count > Length(B)) then
+    raise ESnapshotError.Create('the snapshot is cut short');
 end;
 
 function Get32(const B: TBytes; var At: Integer): Integer;
 begin
-  if At + 4 > Length(B) then
-    raise ESnapshotError.Create('the snapshot is cut short');
-  Result := B[At] or (Integer(B[At + 1]) shl 8) or (Integer(B[At + 2]) shl 16) or
-      (Integer(B[At + 3]) shl 24);
+  Need(B, At, 4);
+  Result := ReadInteger(B, At);
   Inc(At, 4);
 end;
 
 function SaveSnapshot(Machine: TMachine; const Console: TBytes): TBytes;
 begin
   var State := Machine.SaveState;
-  var Pages := Machine.RamSize div (PageWords * 4);
+  var Pages := Machine.RamSize div PageBytes;
   var Used: TArray<Boolean>;
   SetLength(Used, Pages);
   var Count := 0;
@@ -67,7 +69,7 @@ begin
       Inc(Count);
     end;
   var Raw: TBytes;
-  SetLength(Raw, 24 + Length(State) * 8 + Length(Console) + Count * (PageWords * 4 + 4));
+  SetLength(Raw, 24 + Length(State) * 8 + Length(Console) + Count * (PageBytes + 4));
   var At := 0;
   for var C in Magic do
   begin
@@ -76,23 +78,17 @@ begin
   end;
   Put32(Raw, At, Machine.RamSize);
   Put32(Raw, At, Length(State));
-  for var Value in State do
-  begin
-    Put32(Raw, At, Integer(Value and $FFFFFFFF));
-    Put32(Raw, At, Integer(Value shr 32));
-  end;
+  ArrayToBytes(State, 0, Length(State), Raw, At);
+  Inc(At, Length(State) * 8);
   Put32(Raw, At, Length(Console));
-  for var B in Console do
-  begin
-    Raw[At] := B;
-    Inc(At);
-  end;
+  TArray.Copy<Byte>(Console, Raw, 0, At, Length(Console));
+  Inc(At, Length(Console));
   for var P := 0 to Pages - 1 do
     if Used[P] then
     begin
       Put32(Raw, At, P);
-      for var I := P * PageWords to (P + 1) * PageWords - 1 do
-        Put32(Raw, At, Machine.GetWordAt(I));
+      ArrayToBytes(Machine.GetWords(P * PageWords, PageWords), 0, PageWords, Raw, At);
+      Inc(At, PageBytes);
     end;
   Put32(Raw, At, -1);
   ZstdCompress(Raw, Result);
@@ -106,15 +102,12 @@ begin
     raise ESnapshotError.Create('not a snapshot of this version of puy-rv');
   var At := 8;
   Result := TMachine.Create(Get32(Raw, At));
-  var State: TArray<Int64>;
-  SetLength(State, Get32(Raw, At));
-  for var I := 0 to High(State) do
-  begin
-    var Low := Int64(Get32(Raw, At)) and $FFFFFFFF;
-    State[I] := Low or (Int64(Get32(Raw, At)) shl 32);
-  end;
-  Result.RestoreState(State);
+  var StateLength := Get32(Raw, At);
+  Need(Raw, At, Int64(StateLength) * 8);
+  Result.RestoreState(BytesToInt64s(Raw, At, StateLength));
+  Inc(At, StateLength * 8);
   var TextLength := Get32(Raw, At);
+  Need(Raw, At, TextLength);
   Console := Copy(Raw, At, TextLength);
   Inc(At, TextLength);
   while True do
@@ -122,10 +115,9 @@ begin
     var Page := Get32(Raw, At);
     if Page < 0 then
       Break;
-    if At + PageWords * 4 > Length(Raw) then
-      raise ESnapshotError.Create('the snapshot is cut short');
-    Result.WriteRam(RamBase + Int64(Page) * (PageWords * 4), Raw, At, PageWords * 4);
-    Inc(At, PageWords * 4);
+    Need(Raw, At, PageBytes);
+    Result.WriteRam(RamBase + Int64(Page) * PageBytes, Raw, At, PageBytes);
+    Inc(At, PageBytes);
   end;
 end;
 

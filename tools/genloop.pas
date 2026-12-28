@@ -1,9 +1,9 @@
 program GenLoop;
 
 // Writes the instruction loop into src/Rv/Machine.pas, between its marks, from Loop.tmpl (the bodies) and Loop.weights (how
-// often each operation runs). `case` compiles to one comparison after another (FRICTION.md R-01),
-// so the operation is found by a tree of comparisons that takes few steps for the frequent ones: a
-// Huffman tree, whose leaves are numbered from left to right.
+// often each operation runs). `case` compiles to a binary search, which does not know how often each
+// label comes (FRICTION.md R-01), so the operation is found by a tree of comparisons that takes few
+// steps for the frequent ones: a Huffman tree, whose leaves are numbered from left to right.
 //
 //   puy run tools/genloop.pas            writes the loop
 //   puy run tools/genloop.pas --count    writes a loop that also counts the operations and the
@@ -43,13 +43,19 @@ var
 
 function Expand(const Body: string): string;
 begin
-  Result := Body.Replace('{RS2N}', '((W shr 20) and 31)').Replace(
-    '{RD}',
-    '(W shr 7) and 31'
-  ).Replace('{RS1}', 'X[(W shr 15) and 31]').Replace('{RS2}', 'X[(W shr 20) and 31]').Replace(
-    '{IMM}',
-    'SmallInt(W shr 40)'
-  ).Replace('{LIMIT}', 'if K + PC > Limit then Break;').Replace('{NEXT}', NextLines);
+  Result := Body.Replace('{RS2N}', '((W shr 20) and 31)')
+      .Replace(
+        '{RD}',
+        '(W shr 7) and 31'
+      )
+      .Replace('{RS1}', 'X[(W shr 15) and 31]')
+      .Replace('{RS2}', 'X[(W shr 20) and 31]')
+      .Replace(
+        '{IMM}',
+        'SmallInt(W shr 40)'
+      )
+      .Replace('{LIMIT}', 'if K + PC > Limit then Break;')
+      .Replace('{NEXT}', NextLines);
   var At := Result.IndexOf('{CHAIN ');
   if At < 0 then
     Exit;

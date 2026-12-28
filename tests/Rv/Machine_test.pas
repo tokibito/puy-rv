@@ -71,30 +71,28 @@ end;
 [Test]
 procedure TheTimerInterruptsWfi;
 begin
-  var Machine := Load(
-    [
-      $00000297, // auipc t0,0
-      $04028293, // addi t0,t0,64
-      $30529073, // csrw mtvec,t0
-      $11004337, // lui t1,0x11004     (mtimecmp)
-      $1F400393, // li t2,500
-      $00032223, // sw x0,4(t1)
-      $00732023, // sw t2,0(t1)
-      $08000393, // li t2,0x80
-      $3043A073, // csrs mie,t2
-      $30046073, // csrsi mstatus,8
-      $10500073, // wfi
-      $00100513, // li a0,1
-      $0000006F, // j .
-      0,
-      0,
-      0,
-      $342025F3, // csrr a1,mcause
-      $34102673, // csrr a2,mepc
-      $30401073, // csrw mie,x0
-      $30200073 // mret
-    ]
-  );
+  var Machine := Load([
+    $00000297, // auipc t0,0
+    $04028293, // addi t0,t0,64
+    $30529073, // csrw mtvec,t0
+    $11004337, // lui t1,0x11004     (mtimecmp)
+    $1F400393, // li t2,500
+    $00032223, // sw x0,4(t1)
+    $00732023, // sw t2,0(t1)
+    $08000393, // li t2,0x80
+    $3043A073, // csrs mie,t2
+    $30046073, // csrsi mstatus,8
+    $10500073, // wfi
+    $00100513, // li a0,1
+    $0000006F, // j .
+    0,
+    0,
+    0,
+    $342025F3, // csrr a1,mcause
+    $34102673, // csrr a2,mepc
+    $30401073, // csrw mie,x0
+    $30200073 // mret
+  ]);
   Machine.Run(100);
   Assert(Machine.Waiting);
   var Left := Machine.MicrosecondsToTimer;
@@ -110,21 +108,19 @@ end;
 [Test]
 procedure FaultsReachTheHandler;
 begin
-  var Machine := Load(
-    [
-      $00000297, // auipc t0,0
-      $02028293, // addi t0,t0,32
-      $30529073, // csrw mtvec,t0
-      $00002503, // lw a0,0(x0): nothing is there
-      0,
-      0,
-      0,
-      0,
-      $342025F3, // csrr a1,mcause
-      $34102673, // csrr a2,mepc
-      $10500073 // wfi
-    ]
-  );
+  var Machine := Load([
+    $00000297, // auipc t0,0
+    $02028293, // addi t0,t0,32
+    $30529073, // csrw mtvec,t0
+    $00002503, // lw a0,0(x0): nothing is there
+    0,
+    0,
+    0,
+    0,
+    $342025F3, // csrr a1,mcause
+    $34102673, // csrr a2,mepc
+    $10500073 // wfi
+  ]);
   Machine.Run(100);
   Assert(Machine.Registers[11] = 5);
   Assert(Machine.Registers[12] = Integer(-2147483648 + 12));
@@ -138,20 +134,18 @@ end;
 procedure RunsCodeThatChangesItself;
 begin
   // Runs `li a0,1` at 1:, writes `li a0,2` over it and runs it again
-  var Machine := Load(
-    [
-      $00000297, // auipc t0,0
-      $00200337, // lui t1,0x200
-      $51330313, // addi t1,t1,0x513   (li a0,2)
-      $00100513, // 1: li a0,1
-      $00150593, // addi a1,a0,1
-      $0062A623, // sw t1,12(t0)
-      $0000100F, // fence.i
-      $00300613, // li a2,3
-      $FEC596E3, // bne a1,a2,1b
-      $10500073 // wfi
-    ]
-  );
+  var Machine := Load([
+    $00000297, // auipc t0,0
+    $00200337, // lui t1,0x200
+    $51330313, // addi t1,t1,0x513   (li a0,2)
+    $00100513, // 1: li a0,1
+    $00150593, // addi a1,a0,1
+    $0062A623, // sw t1,12(t0)
+    $0000100F, // fence.i
+    $00300613, // li a2,3
+    $FEC596E3, // bne a1,a2,1b
+    $10500073 // wfi
+  ]);
   Machine.Run(100);
   Assert(Machine.Waiting);
   Assert(Machine.Registers[10] = 2);
