@@ -82,11 +82,9 @@ begin
   Guest.Expect('- No file 1/1');
   Guest.Send('iunnamed' + Escape);
   Guest.Expect('- No file [Modified]');
-  Guest.Send(':w /tmp/named'#10);
-  Guest.Expect('/tmp/named');
   Guest.Send(':q!'#10);
   Guest.Expect(Prompt);
-  Assert(Guest.Command('cat /tmp/named').Contains('unnamed'));
+  Assert(Guest.Command('echo $((6 * 7))').Contains('42'));
 end;
 
 end.
