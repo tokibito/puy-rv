@@ -89,3 +89,10 @@ Buildroot は RISC-V で `UCLIBC_HAS_FENV` を必ず有効にするので、設�
 依存するパッケージはないが、Puy 0.4.0 からは、`puy.lock` に書いた版の Puy でプロジェクトが動く。新しい Puy を入れた環境でも、
 確かめた版でビルドされる。Puy を上げるときは `puy.toml` の `toolchain` とワークフローの `PUY_VERSION` を変え、
 新しい版で `puy lock` を実行する。
+
+## D-17 BusyBox の vi にパッチを当てる
+
+BusyBox 1.38.0 の vi は、ファイル名なしで開くと `open(NULL)` を呼び、カーネルが `EFAULT` を返すことを当てにする。
+MMU のない RISC-V のカーネルは、プログラムのポインターを検査せずにそのまま読むので、RAM のない 0 番地で panic する。
+`image/board/patches/busybox/` のパッチで、名前がないときは開かないようにした。エミュレーターの 0 番地に RAM を置けば
+panic は避けられるが、ほかの NULL の誤りも隠れるので、しない。

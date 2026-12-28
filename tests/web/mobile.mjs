@@ -78,12 +78,12 @@ try {
   await tap("esc");
   await until("- /tmp/note \\[Modified\\]");
   await shot("keyboard-vi");
-  // vi of the image always draws 24 lines (FEATURE_VI_WIN_RESIZE is off in v0.1.0)
+  // vi fills the terminal: its status line is the last one
   const shown = await page.evaluate(() => {
-    const buffer = window.puyrv.terminal.buffer.active;
-    return buffer.getLine(buffer.viewportY + 23)?.translateToString() ?? "";
+    const { rows, buffer: { active: buffer } } = window.puyrv.terminal;
+    return buffer.getLine(buffer.viewportY + rows - 1)?.translateToString() ?? "";
   });
-  check(shown.includes("/tmp/note"), `the status line of vi is not on the screen: ${shown}`);
+  check(shown.includes("/tmp/note"), `the status line of vi is not on the last line: ${shown}`);
   await page.keyboard.type(":wq\n");
   await until("# $");
   await page.keyboard.type("cat /tmp/note\n");

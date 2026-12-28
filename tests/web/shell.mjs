@@ -91,6 +91,12 @@ try {
   await type(":wq\n");
   await expect("# ");
   check((await command("cat /tmp/note")).includes("written in vi"), "vi did not write the file");
+  // Without a file name too, which made the kernel panic
+  await type("vi\n");
+  await expect("- No file 1/1");
+  await type(":q\n");
+  await expect("# ");
+  check((await command("echo $((6 * 7))")).includes("42"), "the shell does not go on after vi");
   console.log("Ctrl+C, Tab and vi work");
 
   // From the start
