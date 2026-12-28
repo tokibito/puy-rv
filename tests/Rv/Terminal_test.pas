@@ -72,4 +72,19 @@ begin
   Assert(Guest.Command('cat /tmp/note').Contains('written in vi'));
 end;
 
+// Without its patch, the vi of BusyBox opens a NULL file name, and the kernel panics (DECISIONS.md D-17)
+[Test]
+procedure ViStartsWithoutAFileName;
+begin
+  var Guest := TGuest.Create([ImagePath]);
+  Guest.Expect(Prompt);
+  Guest.Send('vi'#10);
+  Guest.Expect('- No file 1/1');
+  Guest.Send('iunnamed' + Escape);
+  Guest.Expect('- No file [Modified]');
+  Guest.Send(':q!'#10);
+  Guest.Expect(Prompt);
+  Assert(Guest.Command('echo $((6 * 7))').Contains('42'));
+end;
+
 end.
